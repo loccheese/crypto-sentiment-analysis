@@ -13,12 +13,18 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "news_raw.jsonl"
 POLL_SECONDS = 180
-FEEDS = {
-    "coindesk": "https://www.coindesk.com/arc/outboundfeeds/rss/",
-    "cointelegraph": "https://cointelegraph.com/rss",
-    "decrypt": "https://decrypt.co/feed",
-    "theblock": "https://www.theblock.co/rss.xml",
-}
+FEEDS = [  # (source, url, coin every item of this feed is about)
+    ("coindesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", None),
+    ("cointelegraph", "https://cointelegraph.com/rss", None),
+    ("decrypt", "https://decrypt.co/feed", None),
+    ("theblock", "https://www.theblock.co/rss.xml", None),
+    # tag feeds: the main feeds are mostly BTC/ETH, so SOL/XRP/DOGE need their own
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/bitcoin", "BTC"),
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/ethereum", "ETH"),
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/solana", "SOL"),
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/xrp", "XRP"),
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/dogecoin", "DOGE"),
+]
 COINS = {  # whole-word, case-insensitive
     "BTC": r"bitcoin|btc",
     "ETH": r"ethereum|ether|eth",
@@ -35,16 +41,16 @@ def utc(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def tag_coins(text):
-    return [coin for coin, rx in COIN_RE.items() if rx.search(text)]
+def tag_coins(text, extra=()):
+    return [coin for coin, rx in COIN_RE.items() if coin in extra or rx.search(text)]
 
 
 def clean(text):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
-def parse_feed(source, xml_bytes, received_at):
-    """RSS 2.0 <item>s -> news_raw records; items naming none of the 5 coins are dropped."""
+def parse_feed(source, xml_bytes, received_at, hint=None):
+    """RSS 2.0 <item>s -> news_raw records; items naming none of the 5 coins (and no hint) are dropped."""
     # shortcut: RSS 2.0 only, add Atom <entry> parsing if a feed ever switches format
     records = []
     for item in ET.fromstring(xml_bytes).iter("item"):
@@ -54,7 +60,7 @@ def parse_feed(source, xml_bytes, received_at):
         if not headline or not link or not pub:
             continue
         summary = clean(item.findtext("description")) or None
-        symbols = tag_coins(f"{headline} {summary or ''}")
+        symbols = tag_coins(f"{headline} {summary or ''}", [hint] if hint else ())
         if not symbols:
             continue
         published = utc(parsedate_to_datetime(pub))
@@ -87,27 +93,32 @@ def load_seen():
 
 def poll_once(seen):
     received_at = utc(datetime.now(timezone.utc))
+    batch = {}  # news_key -> record; one article can appear in several feeds of the same pass
+    for source, url, hint in FEEDS:
+        try:
+            records = parse_feed(source, fetch(url), received_at, hint)
+        except Exception as exc:  # one bad feed must not stop the others
+            print(f"[{received_at}] {url}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            continue
+        for rec in records:
+            if rec["news_key"] in seen:
+                continue  # shortcut: coins learned from a later feed are not added to already-saved items
+            if rec["news_key"] in batch:
+                rec["symbols"] = tag_coins("", batch[rec["news_key"]]["symbols"] + rec["symbols"])
+            batch[rec["news_key"]] = rec
     new = 0
     OUT.parent.mkdir(exist_ok=True)
     with OUT.open("a", encoding="utf-8") as out:
-        for source, url in FEEDS.items():
-            try:
-                records = parse_feed(source, fetch(url), received_at)
-            except Exception as exc:  # one bad feed must not stop the others
-                print(f"[{received_at}] {source}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        for key, rec in batch.items():
+            errors = list(VALIDATOR.iter_errors(rec))
+            if errors:
+                print(f"[{received_at}] {key}: invalid record skipped: {errors[0].message}", file=sys.stderr)
                 continue
-            for rec in records:
-                if rec["news_key"] in seen:
-                    continue
-                errors = list(VALIDATOR.iter_errors(rec))
-                if errors:
-                    print(f"[{received_at}] {source}: invalid record skipped: {errors[0].message}", file=sys.stderr)
-                    continue
-                out.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                out.flush()
-                seen.add(rec["news_key"])
-                new += 1
-    print(f"[{received_at}] +{new} new, {len(seen)} total -> {OUT.relative_to(ROOT)}")
+            out.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            out.flush()
+            seen.add(key)
+            new += 1
+    print(f"[{received_at}] +{new} new, {len(seen)} total -> {OUT}")
 
 
 if __name__ == "__main__":

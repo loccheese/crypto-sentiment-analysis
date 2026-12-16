@@ -1,4 +1,5 @@
 """Offline check of news_collector parsing and coin tagging. Run: python tests/test_news_collector.py"""
+import json
 import sys
 from pathlib import Path
 
@@ -24,3 +25,27 @@ assert recs[1]["summary"] is None and recs[1]["symbols"] == ["XRP", "DOGE"]
 for r in recs:
     VALIDATOR.validate(r)
 print("PASS RSS parsing")
+
+# tag feed: hint adds the coin even when the text never names it, and keeps the solar item
+hinted = parse_feed("fixture", (root / "fixtures" / "rss_sample.xml").read_bytes(), "2026-12-15T11:00:00.000000Z", "SOL")
+assert [r["symbols"] for r in hinted] == [["BTC", "ETH", "SOL"], ["SOL"], ["SOL", "XRP", "DOGE"]]
+print("PASS tag-feed hint")
+
+# same article in two feeds of one pass -> written once, with both coins
+import tempfile
+import collect
+xml = (root / "fixtures" / "rss_sample.xml").read_bytes()
+collect.fetch = lambda url: xml
+collect.FEEDS = [("fixture", "a", None), ("fixture", "b", "SOL")]
+with tempfile.TemporaryDirectory() as tmp:
+    collect.OUT = Path(tmp) / "news_raw.jsonl"
+    seen = set()
+    collect.poll_once(seen)
+    collect.poll_once(seen)  # second pass must add nothing
+    rows = [json.loads(l) for l in collect.OUT.read_text(encoding="utf-8").splitlines()]
+assert {r["news_key"]: r["symbols"] for r in rows} == {
+    "fixture:abc-1": ["BTC", "ETH", "SOL"],
+    "fixture:https://example.org/solar": ["SOL"],
+    "fixture:https://example.org/doge-xrp": ["SOL", "XRP", "DOGE"],
+}
+print("PASS merge across feeds")
