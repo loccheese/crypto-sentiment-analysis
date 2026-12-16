@@ -1,0 +1,4 @@
+{"schema_version": 1, "symbol": "BTC", "window_start_utc": "2026-12-15T17:00:12.000000Z", "open": "100", "high": "100", "low": "100", "close": "100", "volume": "0.5", "trade_count": 1}
+{"schema_version": 1, "symbol": "BTC", "window_start_utc": "2026-12-15T17:00:45.000000Z", "open": "103", "high": "103", "low": "103", "close": "103", "volume": "0.3", "trade_count": 1}
+{"schema_version": 1, "symbol": "BTC", "window_start_utc": "2026-12-15T17:00:47.000000Z", "open": "99", "high": "99", "low": "99", "close": "99", "volume": "0.2", "trade_count": 1}
+{"schema_version": 1, "symbol": "BTC", "window_start_utc": "2026-12-15T17:01:08.000000Z", "open": "104", "high": "104", "low": "104", "close": "104", "volume": "0.1", "trade_count": 1}

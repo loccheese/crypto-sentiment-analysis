@@ -35,6 +35,14 @@ python src/shipper/ship.py
 
 Console: http://localhost:8080
 
+Gom nến 1 giây, 5 giây và 1 phút bằng Flink (gửi job một lần sau khi `up -d`):
+
+```
+docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -f /opt/flink/jobs/candles.sql
+```
+
+Flink UI: http://localhost:8081
+
 ## Kiểm thử
 
 ```
@@ -42,4 +50,5 @@ python tests/verify_contracts.py
 python tests/test_news_collector.py
 python tests/test_price_collector.py
 python tests/test_shipper.py
+python tests/test_flink_job.py      # cần PyFlink 1.20 + Java, không có thì bỏ qua
 ```

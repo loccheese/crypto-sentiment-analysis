@@ -1,6 +1,6 @@
-# Redpanda (1 broker) + Redpanda Console + one-shot topic creation.
+# Redpanda (1 broker) + Redpanda Console + one-shot topic creation + Flink (JobManager, TaskManager).
 # Start:  docker compose -f infra/docker-compose.yml up -d
-# Kafka from Windows: localhost:19092 · from other containers: redpanda-0:9092 · Console: http://localhost:8080
+# Kafka from Windows: localhost:19092 · from other containers: redpanda-0:9092 · Console: http://localhost:8080 · Flink UI: http://localhost:8081
 name: crypto-sentiment
 
 services:
@@ -40,6 +40,8 @@ services:
       - |
         B="-X brokers=redpanda-0:9092"
         rpk topic create trades_raw  -p 1 -r 1 -c retention.ms=604800000  $$B || true
+        rpk topic create candles_1s  -p 1 -r 1 -c retention.ms=86400000   $$B || true
+        rpk topic create candles_5s  -p 1 -r 1 -c retention.ms=604800000  $$B || true
         rpk topic create candles_1m  -p 1 -r 1 -c retention.ms=2592000000 $$B || true
         rpk topic create news_raw    -p 1 -r 1 -c retention.ms=-1         $$B || true
         rpk topic create news_scored -p 1 -r 1 -c retention.ms=-1         $$B || true
@@ -63,6 +65,32 @@ services:
     depends_on:
       redpanda-0:
         condition: service_healthy
+
+  jobmanager:
+    build: ./flink
+    image: crypto-sentiment-flink:1.20
+    command: jobmanager
+    ports:
+      - 8081:8081
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+    volumes:
+      - ../src/flink_job:/opt/flink/jobs:ro
+    depends_on:
+      redpanda-0:
+        condition: service_healthy
+
+  taskmanager:
+    build: ./flink
+    image: crypto-sentiment-flink:1.20
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+    depends_on:
+      - jobmanager
 
 volumes:
   redpanda-0:
