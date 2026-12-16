@@ -1,0 +1,6 @@
+digraph system {
+rankdir=TB; node [shape=box,style=rounded,fontname="DejaVu Sans"]; 
+"Kraken WebSocket" -> "price_collector" -> "trades_raw" -> "Flink OHLCV" -> "candles_1m" -> "sqlite_writer";
+"RSS (CoinDesk, Cointelegraph, Decrypt, The Block)" -> "news_collector" -> "news_raw" -> "FinBERT" -> "news_scored" -> "sqlite_writer";
+"sqlite_writer" -> "SQLite" -> "Streamlit";
+}

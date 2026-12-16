@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "news_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "BTC",
+          "ETH",
+          "SOL",
+          "XRP",
+          "DOGE"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-.*\\.[0-9]{6}Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-.*\\.[0-9]{6}Z$"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-.*\\.[0-9]{6}Z$"
+    },
+    "label": {
+      "enum": [
+        "positive",
+        "negative",
+        "neutral"
+      ]
+    },
+    "p_positive": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "p_negative": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "p_neutral": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scored_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-.*\\.[0-9]{6}Z$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "news_key",
+    "symbols",
+    "headline",
+    "summary",
+    "url",
+    "published_at",
+    "updated_at",
+    "received_at",
+    "label",
+    "p_positive",
+    "p_negative",
+    "p_neutral",
+    "model_id",
+    "scored_at"
+  ],
+  "additionalProperties": false
+}

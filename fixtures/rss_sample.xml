@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample feed</title>
+    <item>
+      <title><![CDATA[Bitcoin &amp; Ether ETFs see record inflows]]></title>
+      <link>https://example.org/btc-eth-etf</link>
+      <guid isPermaLink="false">abc-1</guid>
+      <pubDate>Tue, 15 Dec 2026 17:00:10 +0700</pubDate>
+      <description><![CDATA[<p>Funds tracking <b>BTC</b> and ETH drew money.</p>]]></description>
+    </item>
+    <item>
+      <title>Solar panel maker raises guidance</title>
+      <link>https://example.org/solar</link>
+      <pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate>
+      <description>No crypto here; solar must not be tagged.</description>
+    </item>
+    <item>
+      <title>Dogecoin jumps after XRP ruling</title>
+      <link>https://example.org/doge-xrp</link>
+      <pubDate>Tue, 15 Dec 2026 10:05:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Missing date is skipped</title>
+      <link>https://example.org/no-date</link>
+    </item>
+  </channel>
+</rss>

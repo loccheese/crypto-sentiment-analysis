@@ -1,0 +1,5 @@
+{"schema_version": 1, "source": "kraken", "symbol": "BTC", "quote": "USD", "trade_id": "1", "price": "100", "quantity": "0.5", "trade_time": "2026-12-15T17:00:12.000000Z", "received_at": "2026-12-15T17:02:00.000000Z"}
+{"schema_version": 1, "source": "kraken", "symbol": "BTC", "quote": "USD", "trade_id": "3", "price": "99", "quantity": "0.2", "trade_time": "2026-12-15T17:00:47.000000Z", "received_at": "2026-12-15T17:02:00.000000Z"}
+{"schema_version": 1, "source": "kraken", "symbol": "BTC", "quote": "USD", "trade_id": "2", "price": "103", "quantity": "0.3", "trade_time": "2026-12-15T17:00:45.000000Z", "received_at": "2026-12-15T17:02:00.000000Z"}
+{"schema_version": 1, "source": "kraken", "symbol": "BTC", "quote": "USD", "trade_id": "2", "price": "103", "quantity": "0.3", "trade_time": "2026-12-15T17:00:45.000000Z", "received_at": "2026-12-15T17:02:00.000000Z"}
+{"schema_version": 1, "source": "kraken", "symbol": "BTC", "quote": "USD", "trade_id": "4", "price": "104", "quantity": "0.1", "trade_time": "2026-12-15T17:01:08.000000Z", "received_at": "2026-12-15T17:02:00.000000Z"}

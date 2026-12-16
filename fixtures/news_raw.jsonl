@@ -1,0 +1,1 @@
+{"schema_version": 1, "source": "fixture", "news_key": "fixture:42", "symbols": ["BTC", "ETH"], "headline": "Bitcoin and Ethereum trading volumes rise", "summary": null, "url": "https://example.org/42", "published_at": "2026-12-15T17:00:10.000000Z", "updated_at": "2026-12-15T17:00:10.000000Z", "received_at": "2026-12-15T17:01:00.000000Z"}
