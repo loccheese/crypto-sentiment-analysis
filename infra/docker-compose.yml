@@ -1,0 +1,68 @@
+# Redpanda (1 broker) + Redpanda Console + one-shot topic creation.
+# Start:  docker compose -f infra/docker-compose.yml up -d
+# Kafka from Windows: localhost:19092 · from other containers: redpanda-0:9092 · Console: http://localhost:8080
+name: crypto-sentiment
+
+services:
+  redpanda-0:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
+    container_name: redpanda-0
+    command:
+      - redpanda
+      - start
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda-0:9092,external://localhost:19092
+      - --rpc-addr redpanda-0:33145
+      - --advertise-rpc-addr redpanda-0:33145
+      - --mode dev-container
+      - --smp 1
+      - --default-log-level=info
+    ports:
+      - 19092:19092
+      - 19644:9644
+    volumes:
+      - redpanda-0:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  topics:
+    image: docker.redpanda.com/redpandadata/redpanda:v26.3.2
+    depends_on:
+      redpanda-0:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    # 1 partition each: tiny volume, and one partition keeps message order. Re-running is harmless.
+    command:
+      - -c
+      - |
+        B="-X brokers=redpanda-0:9092"
+        rpk topic create trades_raw  -p 1 -r 1 -c retention.ms=604800000  $$B || true
+        rpk topic create candles_1m  -p 1 -r 1 -c retention.ms=2592000000 $$B || true
+        rpk topic create news_raw    -p 1 -r 1 -c retention.ms=-1         $$B || true
+        rpk topic create news_scored -p 1 -r 1 -c retention.ms=-1         $$B || true
+        rpk topic list $$B
+
+  console:
+    image: docker.redpanda.com/redpandadata/console:v3.15.0
+    entrypoint: /bin/sh
+    command: -c 'echo "$$CONSOLE_CONFIG_FILE" > /tmp/config.yml; /app/console'
+    environment:
+      CONFIG_FILEPATH: /tmp/config.yml
+      CONSOLE_CONFIG_FILE: |
+        kafka:
+          brokers: ["redpanda-0:9092"]
+        redpanda:
+          adminApi:
+            enabled: true
+            urls: ["http://redpanda-0:9644"]
+    ports:
+      - 8080:8080
+    depends_on:
+      redpanda-0:
+        condition: service_healthy
+
+volumes:
+  redpanda-0:

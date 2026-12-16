@@ -26,10 +26,20 @@ python src/price_collector/collect.py --seconds 60   # chạy thử 60 giây
 python src/price_collector/collect.py                # chạy liên tục, Ctrl+C để dừng
 ```
 
+Đưa dữ liệu vào Redpanda (cần Docker Desktop). Collector không cần tắt; shipper gửi những gì đã ghi vào file, kể cả phần ghi lúc Redpanda tắt:
+
+```
+docker compose -f infra/docker-compose.yml up -d
+python src/shipper/ship.py
+```
+
+Console: http://localhost:8080
+
 ## Kiểm thử
 
 ```
 python tests/verify_contracts.py
 python tests/test_news_collector.py
 python tests/test_price_collector.py
+python tests/test_shipper.py
 ```

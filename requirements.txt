@@ -1,2 +1,3 @@
 jsonschema[format]>=4.18,<5
 websockets>=13,<16
+confluent-kafka>=2.6,<3
