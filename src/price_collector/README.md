@@ -2,7 +2,7 @@
 
 Kraken WebSocket v2, kênh `trade` → topic Redpanda `trades_raw`.
 
-- Vào: `BTC/USD, ETH/USD, SOL/USD, XRP/USD, DOGE/USD`
+- Vào: `BTC/USD, ETH/USD, SOL/USD, XRP/USD, HYPE/USD`
 - Ra: mỗi giao dịch một bản ghi đúng `contracts/trades_raw.schema.json`
 - Key của message: `symbol` (để cùng coin vào cùng partition)
 

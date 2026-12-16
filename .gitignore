@@ -15,9 +15,6 @@ data/
 *.db-shm
 models/
 
-# Output of scripts/verify (copy the summary into docs/evidence/ if you want to keep it)
-/alpaca_news_coverage.json
-
 # OS / editor
 .DS_Store
 Thumbs.db

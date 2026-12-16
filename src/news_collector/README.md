@@ -1,8 +1,6 @@
 # news_collector
 
-RSS của CoinDesk, Cointelegraph, Decrypt, The Block → `data/news_raw.jsonl` (sau này → topic Redpanda `news_raw`).
-
-Alpaca News đã thử và loại: key hợp lệ nhưng 0 tin crypto (xem `docs/evidence/`).
+RSS của CoinDesk, Cointelegraph, Decrypt, The Block, cùng feed theo tag của Cointelegraph, Bitcoinist, NewsBTC → `data/news_raw.jsonl` (sau này → topic Redpanda `news_raw`).
 
 ## Chạy
 
@@ -22,4 +20,4 @@ python tests/test_news_collector.py           # kiểm thử offline
 
 ## Còn lại
 - [ ] Gửi thêm vào topic `news_raw` khi Redpanda chạy; phát lại file JSONL đã gom
-- [ ] Sau 24h: đếm tin mỗi coin; XRP/DOGE < 10 tin/ngày thì cân nhắc CryptoPanic
+- [ ] Sau 24h: đếm tin mỗi coin; SOL/XRP/HYPE còn quá ít thì tìm thêm feed tag

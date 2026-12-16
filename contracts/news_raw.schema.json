@@ -21,7 +21,7 @@
           "ETH",
           "SOL",
           "XRP",
-          "DOGE"
+          "HYPE"
         ]
       },
       "minItems": 1,

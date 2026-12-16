@@ -18,19 +18,25 @@ FEEDS = [  # (source, url, coin every item of this feed is about)
     ("cointelegraph", "https://cointelegraph.com/rss", None),
     ("decrypt", "https://decrypt.co/feed", None),
     ("theblock", "https://www.theblock.co/rss.xml", None),
-    # tag feeds: the main feeds are mostly BTC/ETH, so SOL/XRP/DOGE need their own
+    # tag feeds: the main feeds are mostly BTC/ETH, so SOL/XRP/HYPE need their own
     ("cointelegraph", "https://cointelegraph.com/rss/tag/bitcoin", "BTC"),
     ("cointelegraph", "https://cointelegraph.com/rss/tag/ethereum", "ETH"),
     ("cointelegraph", "https://cointelegraph.com/rss/tag/solana", "SOL"),
     ("cointelegraph", "https://cointelegraph.com/rss/tag/xrp", "XRP"),
-    ("cointelegraph", "https://cointelegraph.com/rss/tag/dogecoin", "DOGE"),
+    ("cointelegraph", "https://cointelegraph.com/rss/tag/hyperliquid", "HYPE"),
+    ("bitcoinist", "https://bitcoinist.com/tag/solana/feed/", "SOL"),
+    ("bitcoinist", "https://bitcoinist.com/tag/xrp/feed/", "XRP"),
+    ("bitcoinist", "https://bitcoinist.com/tag/hyperliquid/feed/", "HYPE"),
+    ("newsbtc", "https://www.newsbtc.com/tag/solana/feed/", "SOL"),
+    ("newsbtc", "https://www.newsbtc.com/tag/xrp/feed/", "XRP"),
+    ("newsbtc", "https://www.newsbtc.com/tag/hyperliquid/feed/", "HYPE"),
 ]
 COINS = {  # whole-word, case-insensitive
     "BTC": r"bitcoin|btc",
     "ETH": r"ethereum|ether|eth",
     "SOL": r"solana|sol",
     "XRP": r"xrp|ripple",
-    "DOGE": r"dogecoin|doge",
+    "HYPE": r"hyperliquid|(?-i:HYPE)",  # "hype" is an English word, so the ticker must be upper case
 }
 COIN_RE = {coin: re.compile(rf"\b(?:{words})\b", re.I) for coin, words in COINS.items()}
 VALIDATOR = Draft202012Validator(json.loads((ROOT / "contracts" / "news_raw.schema.json").read_text(encoding="utf-8")),
@@ -83,7 +89,11 @@ def fetch(url):
 def load_seen():
     seen = set()
     if OUT.exists():
-        for line in OUT.read_text(encoding="utf-8").splitlines():
+        text = OUT.read_text(encoding="utf-8")
+        if text and not text.endswith("\n"):  # crash mid-write: start new records on a fresh line
+            with OUT.open("a", encoding="utf-8") as out:
+                out.write("\n")
+        for line in text.splitlines():
             try:
                 seen.add(json.loads(line)["news_key"])
             except (ValueError, KeyError):  # half-written last line after a crash
