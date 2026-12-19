@@ -80,7 +80,7 @@ def fetch_pair_ohlc(symbol, pair, interval=1):
     return records
 
 
-def fetch_window_candles_from_trades(symbol, start_dt, end_dt, max_pages=4):
+def fetch_window_candles_from_trades(symbol, start_dt, end_dt):
     """Fetch real Kraken trades in [start_dt, end_dt] via public/Trades and aggregate to 1m candles."""
     pair = PAIR_BY_SYM[symbol]
     since_ns = str(int(start_dt.timestamp() * 1_000_000_000))
@@ -88,7 +88,7 @@ def fetch_window_candles_from_trades(symbol, start_dt, end_dt, max_pages=4):
     start_ts = start_dt.timestamp()
 
     by_minute = defaultdict(list)
-    for _ in range(max_pages):
+    while True:  # pages until the window end; BTC needs ~8 pages of 1000 trades per 34 min
         qs = urllib.parse.urlencode({"pair": pair, "since": since_ns, "count": 1000})
         payload = _get_json(f"https://api.kraken.com/0/public/Trades?{qs}")
         if payload.get("error"):
@@ -159,7 +159,7 @@ def merge_intervals(intervals):
     return merged
 
 
-def backfill_news_windows(conn, max_age_days=14, max_windows_per_coin=12):
+def backfill_news_windows(conn, max_age_days=14):
     """Backfill [t0 - 2m, t0 + 32m] 1m candles from Kraken public/Trades for recent news articles."""
     now_utc = datetime.now(timezone.utc)
     cutoff_iso = (now_utc - timedelta(days=max_age_days)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -189,7 +189,7 @@ def backfill_news_windows(conn, max_age_days=14, max_windows_per_coin=12):
                 continue
             needed.append((t0 - timedelta(minutes=2), t0 + timedelta(minutes=32)))
 
-        merged = merge_intervals(needed)[:max_windows_per_coin]
+        merged = merge_intervals(needed)
         added = 0
         for s_dt, e_dt in merged:
             try:

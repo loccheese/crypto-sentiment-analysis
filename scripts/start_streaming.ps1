@@ -4,7 +4,7 @@
 .DESCRIPTION
     - Streaming mode (default): verifies Docker Desktop, brings up Redpanda + Flink, checks Flink REST API
       to submit candles.sql ONLY if no RUNNING 'candles' job exists (preventing duplicate candle emission),
-      then opens background workers (news_collector, price_collector, shipper, sentiment, sqlite_writer)
+      then opens background workers (price_collector, shipper, sentiment, sqlite_writer)
       and launches the Streamlit Dashboard on http://localhost:8501.
     - Offline mode (-Offline): runs a live collection + FinBERT + SQLite backfill pass without Docker
       and launches the Streamlit Dashboard.
@@ -67,13 +67,12 @@ if ($runningCandles.Count -gt 0) {
     docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -f /opt/flink/jobs/candles.sql
 }
 
-Write-Host "[4/5] Starting background collectors, shipper, FinBERT worker, and SQLite writer..." -ForegroundColor Cyan
+Write-Host "[4/5] Starting price collector, shipper, FinBERT worker, and SQLite writer..." -ForegroundColor Cyan
 $workers = @(
-    @{ Title = "1-NewsCollector";  Cmd = "& '$Py' src/news_collector/collect.py" },
-    @{ Title = "2-PriceCollector"; Cmd = "& '$Py' src/price_collector/collect.py" },
-    @{ Title = "3-Shipper";        Cmd = "& '$Py' src/shipper/ship.py" },
-    @{ Title = "4-FinBERT";        Cmd = "& '$Py' src/sentiment/score.py" },
-    @{ Title = "5-SQLiteWriter";   Cmd = "& '$Py' src/sqlite_writer/writer.py" }
+    @{ Title = "1-PriceCollector"; Cmd = "& '$Py' src/price_collector/collect.py" },
+    @{ Title = "2-Shipper";        Cmd = "& '$Py' src/shipper/ship.py" },
+    @{ Title = "3-FinBERT";        Cmd = "& '$Py' src/sentiment/score.py" },
+    @{ Title = "4-SQLiteWriter";   Cmd = "& '$Py' src/sqlite_writer/writer.py" }
 )
 foreach ($w in $workers) {
     Start-Process powershell -WorkingDirectory $RepoRoot -ArgumentList "-NoExit", "-Command", "`$Host.UI.RawUI.WindowTitle = '$($w.Title)'; $($w.Cmd)"

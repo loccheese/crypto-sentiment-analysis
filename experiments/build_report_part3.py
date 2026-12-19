@@ -198,7 +198,7 @@ def load_live_metrics(db_path=DEFAULT_DB):
             n5 = int(sub["ret_5m_pct"].notna().sum()) if n_tot else 0
             n15 = int(sub["ret_15m_pct"].notna().sum()) if n_tot else 0
             n30 = int(sub["ret_30m_pct"].notna().sum()) if n_tot else 0
-            status = "Đủ mẫu bước đầu" if n30 >= 5 else "Chưa đủ dữ liệu khái quát"
+            status = "Đủ mẫu bước đầu" if n30 >= 30 else "Chưa đủ dữ liệu khái quát"
             metrics["coverage_rows"].append((coin, n_tot, n5, n15, n30, status))
         for h in (5, 15, 30):
             col = f"ret_{h}m_pct"

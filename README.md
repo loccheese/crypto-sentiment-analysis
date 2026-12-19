@@ -14,8 +14,16 @@ python -m pip install -r requirements.txt
 
 ## 2. Khởi chạy 1 lệnh (NV 11 — Tích hợp toàn hệ thống)
 
+**Collector tin phải chạy liên tục**, kể cả khi tắt phần còn lại: RSS chỉ giữ 20–30 tin mới nhất, tắt vài giờ là mất tin. Bật nó một lần trong cửa sổ riêng và để đó (chỉ một cửa sổ, chạy hai cái sẽ ghi trùng tin):
+
 ```powershell
-# Chế độ Full Streaming (Docker Redpanda + Flink + Collectors + FinBERT + SQLite Writer + Dashboard):
+powershell -ExecutionPolicy Bypass -File scripts/start_news.ps1
+```
+
+Sau đó bật phần còn lại (script dưới không mở collector tin):
+
+```powershell
+# Chế độ Full Streaming (Docker Redpanda + Flink + Price Collector + FinBERT + SQLite Writer + Dashboard):
 powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1
 
 # Chế độ Offline nhanh (không cần bật Docker Desktop):
@@ -37,7 +45,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 
 ### Bước 2 — Thu thập dữ liệu giá & tin tức (ghi bền vững ra `data/*.jsonl`)
 ```bash
-python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút (--once để quét 1 lượt)
+python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút, để chạy liên tục (--once để quét 1 lượt)
 python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
 python src/price_collector/backfill_ohlc.py   # tùy chọn: nạp thêm 720 nến 1m gần nhất từ Kraken REST (--news-windows để kéo khớp cửa sổ tin)
 ```

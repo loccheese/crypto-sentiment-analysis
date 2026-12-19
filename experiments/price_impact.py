@@ -26,7 +26,7 @@ EVIDENCE_DIR = ROOT / "docs" / "evidence"
 COINS = ["BTC", "ETH", "SOL", "XRP", "HYPE"]
 LABELS = ["positive", "neutral", "negative"]
 HORIZONS = [5, 15, 30]
-MIN_SAMPLES_THRESHOLD = 5
+MIN_SAMPLES_THRESHOLD = 30
 
 
 def _parse_utc(iso_str):
