@@ -1,54 +1,81 @@
 # Crypto Sentiment Analysis
 
-## Cài đặt
+Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, kết hợp phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`), lưu trữ **SQLite (WAL)** và trực quan hóa trên **Streamlit + Plotly**.
 
-Yêu cầu Python 3.11+.
+## 1. Cài đặt
 
-```
+Yêu cầu Python 3.11+ (và Docker Desktop khi chạy chế độ Streaming Redpanda + Flink).
+
+```bash
 git clone https://github.com/loccheese/crypto-sentiment-analysis.git
 cd crypto-sentiment-analysis
 python -m pip install -r requirements.txt
 ```
 
-## Sử dụng
+## 2. Khởi chạy 1 lệnh (NV 11 — Tích hợp toàn hệ thống)
 
-Thu thập tin tức crypto từ RSS, ghi vào `data/news_raw.jsonl`:
+```powershell
+# Chế độ Full Streaming (Docker Redpanda + Flink + Collectors + FinBERT + SQLite Writer + Dashboard):
+powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1
 
+# Chế độ Offline nhanh (không cần bật Docker Desktop):
+powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1 -Offline
 ```
-python src/news_collector/collect.py --once   # quét một lần
-python src/news_collector/collect.py          # quét mỗi 3 phút, Ctrl+C để dừng
-```
+*(Script tự động kiểm tra Flink REST API để tránh gửi trùng job `candles` đang `RUNNING`.)*
 
-Thu thập giao dịch từ Kraken, ghi vào `data/trades_raw.jsonl`:
+---
 
-```
-python src/price_collector/collect.py --seconds 60   # chạy thử 60 giây
-python src/price_collector/collect.py                # chạy liên tục, Ctrl+C để dừng
-```
+## 3. Chạy thủ công từng thành phần (Streaming: Redpanda + Flink)
 
-Đưa dữ liệu vào Redpanda (cần Docker Desktop). Collector không cần tắt; shipper gửi những gì đã ghi vào file, kể cả phần ghi lúc Redpanda tắt:
-
-```
+### Bước 1 — Khởi động Redpanda & Apache Flink
+```bash
 docker compose -f infra/docker-compose.yml up -d
-python src/shipper/ship.py
-```
-
-Console: http://localhost:8080
-
-Gom nến 1 giây, 5 giây và 1 phút bằng Flink (gửi job một lần sau khi `up -d`):
-
-```
 docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -f /opt/flink/jobs/candles.sql
 ```
+- Redpanda Console: http://localhost:8080
+- Flink Web UI: http://localhost:8081
 
-Flink UI: http://localhost:8081
-
-## Kiểm thử
-
+### Bước 2 — Thu thập dữ liệu giá & tin tức (ghi bền vững ra `data/*.jsonl`)
+```bash
+python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút (--once để quét 1 lượt)
+python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
+python src/price_collector/backfill_ohlc.py   # tùy chọn: nạp thêm 720 nến 1m gần nhất từ Kraken REST (--news-windows để kéo khớp cửa sổ tin)
 ```
+
+### Bước 3 — Đẩy luồng vào Redpanda, chấm điểm FinBERT & ghi SQLite
+```bash
+python src/shipper/ship.py
+python src/sentiment/score.py                 # hoặc --from-file khi chạy offline
+python src/sqlite_writer/writer.py            # hoặc --from-files khi chạy offline
+```
+
+### Bước 4 — Mở Dashboard Streamlit (chỉ đọc SQLite, giờ Việt Nam UTC+7)
+```bash
+streamlit run src/dashboard/app.py
+```
+- Dashboard UI: http://localhost:8501 (hỗ trợ 6 khung nến `1s/5s/1m/5m/15m/1h`, tầng điểm Sentiment tổng hợp theo thời gian và cảnh báo thông minh).
+
+---
+
+## 4. Kiểm thử, Thực nghiệm & Xuất báo cáo (NV 12 – NV 15)
+
+### Chạy bộ Unit & Contract Tests (8 bộ kiểm thử)
+```bash
 python tests/verify_contracts.py
 python tests/test_news_collector.py
 python tests/test_price_collector.py
 python tests/test_shipper.py
-python tests/test_flink_job.py      # cần PyFlink 1.20 + Java, không có thì bỏ qua
+python tests/test_sentiment.py
+python tests/test_sqlite_writer.py
+python tests/test_dashboard.py
+python tests/test_experiments.py
+python tests/test_flink_job.py      # tùy chọn: cần PyFlink 1.20 + Java
+```
+
+### Xuất báo cáo kiểm thử, thực nghiệm & file Word Phần III
+```bash
+python experiments/streaming_health_audit.py   # NV 12 -> docs/evidence/nv12_data_and_streaming_audit.md
+python experiments/eval_sentiment.py           # NV 13 -> docs/evidence/nv13_finbert_evaluation.md + PNG
+python experiments/price_impact.py             # NV 14 -> docs/evidence/nv14_price_impact.md + PNG
+python experiments/build_report_part3.py       # NV 15 -> docs/Bao_cao_Phan_III.docx (chuẩn A4, TNR 13, 1.3 lines) + .md
 ```

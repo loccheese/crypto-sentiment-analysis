@@ -6,6 +6,18 @@ CREATE TABLE IF NOT EXISTS candles (
  volume TEXT NOT NULL, trade_count INTEGER NOT NULL CHECK(trade_count>0),
  PRIMARY KEY(symbol,minute_start_utc)
 );
+CREATE TABLE IF NOT EXISTS candles_1s (
+ symbol TEXT NOT NULL, window_start_utc TEXT NOT NULL,
+ open TEXT NOT NULL, high TEXT NOT NULL, low TEXT NOT NULL, close TEXT NOT NULL,
+ volume TEXT NOT NULL, trade_count INTEGER NOT NULL CHECK(trade_count>0),
+ PRIMARY KEY(symbol,window_start_utc)
+);
+CREATE TABLE IF NOT EXISTS candles_5s (
+ symbol TEXT NOT NULL, window_start_utc TEXT NOT NULL,
+ open TEXT NOT NULL, high TEXT NOT NULL, low TEXT NOT NULL, close TEXT NOT NULL,
+ volume TEXT NOT NULL, trade_count INTEGER NOT NULL CHECK(trade_count>0),
+ PRIMARY KEY(symbol,window_start_utc)
+);
 CREATE TABLE IF NOT EXISTS news (
  news_key TEXT PRIMARY KEY, source TEXT NOT NULL, headline TEXT NOT NULL, summary TEXT,
  url TEXT NOT NULL, published_at TEXT NOT NULL, updated_at TEXT NOT NULL, received_at TEXT NOT NULL,
