@@ -19,6 +19,7 @@ st.set_page_config(
     page_title="Crypto Sentiment & Real-Time Candles",
     page_icon="📈",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 LOOKBACK_OPTIONS = {
@@ -49,7 +50,6 @@ st.caption("Nguồn giá: Kraken + Redpanda + Apache Flink · Nguồn tin: Crypt
 
 with st.sidebar:
     st.header("⚙️ Bộ lọc Giám sát")
-    selected_coin = st.selectbox("Chọn đồng coin", q.COINS, index=0)
     selected_tf = st.selectbox(
         "Khung thời gian nến",
         options=["1m", "5m", "15m", "1h", "5s", "1s"],
@@ -271,6 +271,12 @@ def render_analytics_panel(min_c: float):
 
 
 with tab_live:
+    selected_coin = st.segmented_control(
+        "Chọn đồng coin theo dõi",
+        options=q.COINS,
+        default="BTC",
+        selection_mode="single",
+    ) or "BTC"
     render_live_panel(selected_coin, selected_tf, lookback_minutes, sent_bucket_min, label_filter, min_conf)
 
 with tab_analytics:
