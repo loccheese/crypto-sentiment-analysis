@@ -1,44 +1,44 @@
 {
-  "generated_at_utc": "2026-12-22 05:56:26 UTC",
+  "generated_at_utc": "2026-12-22 07:13:35 UTC",
   "session_start_utc": "2026-12-22T03:59:29Z",
-  "latest_snapshot_utc": "2026-12-22T05:56:04Z",
+  "latest_snapshot_utc": "2026-12-22T06:30:04Z",
   "target_hours": 12.0,
   "completed_target_hours": false,
   "status": "RUNNING_IN_PROGRESS",
-  "snapshots_count": 116,
-  "elapsed_minutes": 116.59,
-  "elapsed_hours": 1.943,
+  "snapshots_count": 149,
+  "elapsed_minutes": 150.6,
+  "elapsed_hours": 2.51,
   "trades_start": 6191,
-  "trades_end": 27427,
-  "trades_added_in_session": 21236,
-  "avg_trades_per_minute": 182.14,
+  "trades_end": 32841,
+  "trades_added_in_session": 26650,
+  "avg_trades_per_minute": 176.96,
   "trades_duplicate": 0,
   "trades_malformed": 0,
   "trades_by_coin": {
     "BTC": {
       "start": 4009,
-      "end": 16299,
-      "session_added": 12290
+      "end": 19578,
+      "session_added": 15569
     },
     "ETH": {
       "start": 1011,
-      "end": 5463,
-      "session_added": 4452
+      "end": 6206,
+      "session_added": 5195
     },
     "SOL": {
       "start": 618,
-      "end": 2625,
-      "session_added": 2007
+      "end": 3255,
+      "session_added": 2637
     },
     "XRP": {
       "start": 416,
-      "end": 2210,
-      "session_added": 1794
+      "end": 2605,
+      "session_added": 2189
     },
     "HYPE": {
       "start": 137,
-      "end": 830,
-      "session_added": 693
+      "end": 1197,
+      "session_added": 1060
     }
   },
   "candles_sqlite": {
@@ -46,10 +46,10 @@
     "5s": 1546,
     "1m": 49768
   },
-  "news_unique_end": 279,
-  "news_added_in_session": 14,
+  "news_unique_end": 280,
+  "news_added_in_session": 15,
   "news_by_source": {
-    "bitcoinist": 27,
+    "bitcoinist": 28,
     "coindesk": 19,
     "cointelegraph": 160,
     "decrypt": 23,
@@ -57,18 +57,18 @@
     "theblock": 15
   },
   "latency_latest_ms": {
-    "p50": 183.33,
-    "p95": 534.44,
-    "p99": 855.19,
-    "nonneg_samples": 21953,
+    "p50": 213.47,
+    "p95": 490.58,
+    "p99": 818.14,
+    "nonneg_samples": 27367,
     "neg_ntp_skew_samples": 5474
   },
   "resources": {
-    "cpu_mean_pct": 44.3,
+    "cpu_mean_pct": 49.0,
     "cpu_max_pct": 100.0,
-    "ram_mean_mb": 6740.9,
-    "ram_max_mb": 7400.5,
-    "ram_mean_pct": 90.8
+    "ram_mean_mb": 6800.3,
+    "ram_max_mb": 7415.1,
+    "ram_mean_pct": 91.6
   },
   "stability": {
     "price_reconnects": 0,
