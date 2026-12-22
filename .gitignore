@@ -10,6 +10,7 @@ venv/
 
 # Runtime data, databases, model weights
 data/
+data_freeze_*.zip
 *.db
 *.db-wal
 *.db-shm
