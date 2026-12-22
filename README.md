@@ -105,7 +105,6 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python experiments/benchmark_streaming.py           # kiểm thử thành phần cục bộ Python/SQLite (tách biệt)
 .venv\Scripts\python experiments/fault_tolerance_test.py          # 6/6 kiểm thử mô phỏng thành phần cục bộ (tách biệt)
 ```
-*(Xem kiểm toán đối chiếu tổng thể tại `FINAL_AUDIT_PART3.md`.)*
 
 ### Tái tạo báo cáo Word 100% động từ JSON thực nghiệm
 ```powershell
