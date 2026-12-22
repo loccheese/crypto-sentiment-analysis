@@ -1,4 +1,4 @@
-# Đối chiếu Thực nghiệm Tài chính TRƯỚC và SAU khi Mở rộng Lịch sử Kraken (Mục 3)
+# Đối chiếu Thực nghiệm Tài chính TRƯỚC và SAU khi Mở rộng Lịch sử Kraken
 
 - **Thời điểm đối chiếu**: `2026-12-22 05:58:05 UTC`
 - **Cam kết phương pháp luận**: Giữ nguyên 100% quy tắc ghép giá zero-look-ahead (src/analytics/alignment.py), Bootstrap phân cụm theo bài báo, và hiệu chỉnh đa kiểm định Holm — chỉ mở rộng lịch sử nến 1 phút thật từ Kraken public/Trades.

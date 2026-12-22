@@ -181,7 +181,7 @@ def run_sentiment_stats_audit(pred_csv=EVIDENCE / "nv13_predictions_per_article.
     lines = [
         "# Kiểm toán Thống kê Mô hình Sentiment (Khoảng tin cậy 95%, McNemar, Tác động Summary & Bao phủ Độ tin cậy)",
         "",
-        f"- **Thời điểm chạy**: `{ts_now}` · **Tập dữ liệu**: `{n}` bài báo RSS thực tế (giữ nguyên bộ 50 bài chuẩn).",
+        f"- **Thời điểm chạy**: `{ts_now}` · **Tập dữ liệu**: `{n}` bài báo RSS thực tế.",
         "",
         "## 1. Khoảng tin cậy 95% cho Accuracy & Macro-F1 và Tỷ lệ bao phủ nhóm `confidence >= 0.80`",
         "",

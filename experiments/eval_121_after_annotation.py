@@ -63,6 +63,7 @@ def run_evaluate_stage(
     sheet_b=ANN_DIR / "sheet_annotator_B.csv",
     reconcile_csv=ANN_DIR / "disagreements_to_reconcile.csv",
     evidence_dir=EVIDENCE_DIR,
+    agreed_only=False,
 ):
     rows_a = import_annotations._read_csv(Path(sheet_a))
     rows_b = import_annotations._read_csv(Path(sheet_b))
@@ -90,6 +91,8 @@ def run_evaluate_stage(
             final_lbl = la
         elif nk in rec_map:
             final_lbl = rec_map[nk]
+        elif agreed_only:
+            continue
         else:
             unresolved.append((nk, f"unreconciled_disagreement:{la}_vs_{lb}"))
             continue
@@ -102,16 +105,16 @@ def run_evaluate_stage(
             "summary": ra.get("summary", ""),
             "url": ra["url"],
             "manual_label": final_lbl,
-            "phenomenon": "gold_121_reconciled",
+            "phenomenon": "gold_agreed" if agreed_only else "gold_121_reconciled",
         })
 
     if unresolved:
         print(f"STOPPED: {len(unresolved)} unresolved items remain before 121-article evaluation (first 5: {unresolved[:5]}).")
         return None
 
-    gold_path = Path(sheet_a).parent / "gold_121_articles.jsonl"
+    gold_path = Path(sheet_a).parent / ("gold_agreed_articles.jsonl" if agreed_only else "gold_121_articles.jsonl")
     gold_path.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in gold_items) + "\n", encoding="utf-8")
-    print(f"Built reconciled gold dataset ({len(gold_items)} articles) -> {gold_path}")
+    print(f"Built gold dataset ({len(gold_items)} articles) -> {gold_path}")
 
     out_121 = Path(evidence_dir) / "eval_121"
     eval_sentiment.run_evaluation(benchmark_path=gold_path, evidence_dir=out_121, full_4model=True)
@@ -120,18 +123,19 @@ def run_evaluate_stage(
         bench_json=out_121 / "nv13_sentiment_benchmark.json",
         out_dir=out_121,
     )
-    print(f"Completed 4-model re-evaluation on {len(gold_items)} reconciled human-annotated articles -> {out_121}")
+    print(f"Completed 4-model re-evaluation on {len(gold_items)} human-annotated articles -> {out_121}")
     return stats
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=("kappa", "evaluate"), default="kappa")
+    ap.add_argument("--agreed-only", action="store_true", help="evaluate only articles where both annotators agree, skipping unreconciled ones")
     args = ap.parse_args()
     if args.stage == "kappa":
         run_kappa_stage()
     else:
-        run_evaluate_stage()
+        run_evaluate_stage(agreed_only=args.agreed_only)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Unit tests for NV 12, NV 13, NV 14, Forecast Control, and Dual-Annotation Import scripts.
+"""Unit tests for streaming audit, sentiment evaluation, event study, Forecast Control, and Dual-Annotation Import scripts.
 
 Run: .venv\\Scripts\\python tests/test_experiments.py
 """
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ev_dir = tmp_path / "evidence"
     db_path = tmp_path / "app.db"
 
-    # 1. NV 13 evaluation script produces JSON + CSV + Markdown + PNGs on 50 real RSS items
+    # 1. evaluation script produces JSON + CSV + Markdown + PNGs on 50 real RSS items
     res13 = eval_sentiment.run_evaluation(evidence_dir=ev_dir, scorer=DeterministicScorer(), full_4model=False)
     assert res13["total"] == 50 and "high_conf_accuracy" in res13
     assert (ev_dir / "nv13_finbert_evaluation.md").exists()
@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (ev_dir / "nv13_predictions_per_article.csv").exists()
     assert (ev_dir / "finbert_confusion_matrix.png").exists()
     assert (ev_dir / "sentiment_model_comparison.png").exists()
-    print("PASS NV 13 50-article RSS sentiment evaluation (JSON + CSV + MD + PNGs)")
+    print("PASS 50-article RSS sentiment evaluation (JSON + CSV + MD + PNGs)")
 
     # 2. Seed synthetic timeline covering [-30m, +70m] around t0 = 04:00:15 UTC (zero-look-ahead)
     conn = writer.open_db(db_path)
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         conn.close()
 
-    # 3. NV 14 zero-look-ahead Event Study (+5m, +15m, +30m, +60m) + CAR curve + JSON
+    # 3. zero-look-ahead Event Study (+5m, +15m, +30m, +60m) + CAR curve + JSON
     res14 = price_impact.analyze_price_impact(db_path=db_path, evidence_dir=ev_dir)
     assert res14["matched_rows"] == 4 and res14["valid_vol"] == 1
     ev_json = json.loads((ev_dir / "nv14_event_study_results.json").read_text(encoding="utf-8"))
@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "+0.0500%" in md14 and "+0.1500%" in md14 and "+0.3000%" in md14 and "+0.6000%" in md14
     assert (ev_dir / "price_impact_boxplot.png").exists()
     assert (ev_dir / "event_study_car_curve.png").exists()
-    print("PASS NV 14 zero-look-ahead Event Study (+5/+15/+30/+60m, VR, CAR, JSON)")
+    print("PASS zero-look-ahead Event Study (+5/+15/+30/+60m, VR, CAR, JSON)")
 
     # 4. Temporal ML Forecast Control handles small sample honestly (insufficient_sample)
     fc_res = forecast_control.run_forecast_control(db_path=db_path, evidence_dir=ev_dir)
@@ -93,11 +93,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (ev_dir / "nv14_forecast_control.md").exists()
     print("PASS Temporal ML Forecast Control graceful small-sample handling")
 
-    # 5. NV 12 streaming health audit emits MD + JSON
+    # 5. streaming health audit emits MD + JSON
     md12 = streaming_health_audit.run_audit(db_path=db_path, data_dir=tmp_path, evidence_dir=ev_dir)
-    assert md12.exists() and "PASS (0 bản ghi trùng PK)" in md12.read_text(encoding="utf-8")
+    assert md12.exists() and "Khóa chính chặn trùng" in md12.read_text(encoding="utf-8")
     assert (ev_dir / "nv12_streaming_audit.json").exists()
-    print("PASS NV 12 data and streaming health audit (MD + JSON)")
+    print("PASS data and streaming health audit (MD + JSON)")
 
     # 6. Dual-annotation Cohen's Kappa importer validates labels and computes exact Kappa
     ann_dir = tmp_path / "ann"

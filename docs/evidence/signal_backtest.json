@@ -1,0 +1,18 @@
+{
+  "generated_at_utc": "2026-12-22 17:57:26 UTC",
+  "horizon_minutes": 60,
+  "readings": 127,
+  "price_up_share": 0.4961,
+  "directional_signals": 28,
+  "up_signals": 6,
+  "up_correct": 0,
+  "down_signals": 22,
+  "down_correct": 11,
+  "correct": 11,
+  "hit_rate": 0.3929,
+  "hit_rate_ci95_wilson": [
+    0.2357,
+    0.5759
+  ],
+  "note": "Coins move together and the sample covers a few days, so the real uncertainty is wider than the interval."
+}

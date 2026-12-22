@@ -1,4 +1,4 @@
-# NV 14 — Nghiên cứu sự kiện (Event Study) & Phân tích định lượng RQ1–RQ5
+# Nghiên cứu sự kiện (Event Study) & Phân tích định lượng RQ1–RQ5
 
 - **Thời điểm thống kê**: `2026-12-22 05:55:57 UTC`
 - **Quy tắc ghép giá (Zero-Look-Ahead dùng chung Dashboard)**: giữ nguyên `published_at` UTC, chỉ chọn nến 1 phút đã đóng có `candle_end <= published_at + h` (`max_lag <= 300s`), loại nến vắt qua `published_at` khỏi cả hai phía của Volume Ratio (`±15 phút`, `min_bars >= 5`).

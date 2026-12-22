@@ -1,4 +1,4 @@
-# Hướng dẫn Gán nhãn Độc lập Bộ Dữ liệu 121 Bài Tin tức Crypto (Mục 2)
+# Hướng dẫn Gán nhãn Độc lập Bộ Dữ liệu 121 Bài Tin tức Crypto
 
 - **Ngày trích mẫu & kiểm toán**: `2026-12-22` (`seed=2026`).
 - **Kiểm chứng độc lập & chống trùng lặp**:
@@ -59,4 +59,5 @@ Sau khi Người A hoàn thành `docs/annotation/sheet_annotator_A.csv` và Ngư
 .venv\Scripts\python experiments/eval_121_after_annotation.py --stage evaluate
 ```
 - Tự động hợp nhất thành `docs/annotation/gold_121_articles.jsonl`.
+- Nếu không hòa giải các ca bất đồng, thêm `--agreed-only` để chỉ đánh giá trên những bài hai lượt chấm trùng nhau (`gold_agreed_articles.jsonl`).
 - Tự động chạy lại cả 4 cấu hình (`VADER`, `FinBERT headline`, `FinBERT headline+summary`, `CryptoBERT`) trên toàn bộ 121 bài thật, đồng thời tự động tính: **Accuracy & Macro-F1 + 95% CI (Wilson & Bootstrap)**, **kiểm định McNemar ghép cặp**, **phân tích tác động `summary`**, **tỷ lệ bao phủ & Accuracy nhóm `confidence >= 0,80`** và xuất toàn bộ kết quả + biểu đồ vào `docs/evidence/eval_121/`.

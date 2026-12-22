@@ -1,4 +1,4 @@
-# Kiểm toán Tính đầy đủ Thực nghiệm Big Data & Chống nhiễm dữ liệu giả lập (Mục 4)
+# Kiểm toán Tính đầy đủ Thực nghiệm Big Data & Chống nhiễm dữ liệu giả lập
 
 - **Thời điểm kiểm toán**: `2026-12-22 05:56:28 UTC`
 - **Số mức tải & lượt đo Docker thực**: `5` mức (`10..3.000 tx/s`) × 3 lượt = `15` lượt (`0` mất lệnh, `0` trùng, `0` sai lệch OHLCV; Output Flink cực đại `2,506.9 tx/s`).

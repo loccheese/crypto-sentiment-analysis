@@ -393,7 +393,7 @@ def run_benchmark():
 
     # Write Markdown report
     md = [
-        "# Kiểm thử tải cô lập & Đo tách 6 chặng độ trễ hệ thống (Mục 4)",
+        "# Kiểm thử tải cô lập & Đo tách 6 chặng độ trễ hệ thống",
         "",
         f"- **Thời điểm chạy**: `{ts}`",
         f"- **Phần cứng đo thực tế**: `{payload['environment']['cpu_logical_cores']}` luồng CPU, `{payload['environment']['ram_total_gb']} GB` RAM.",

@@ -1,4 +1,4 @@
-# NV 12 — Báo cáo kiểm thử dữ liệu & luồng Streaming
+# Báo cáo kiểm thử dữ liệu & luồng Streaming
 
 - **Thời điểm kiểm tra**: `2026-12-22 05:56:21 UTC`
 
@@ -17,11 +17,11 @@
 
 | Bảng | Tổng số bản ghi | Trạng thái khóa chính / Chống trùng |
 | :--- | ---: | :--- |
-| `candles_1s` | 2,290 | `PASS (0 bản ghi trùng PK)` |
-| `candles_5s` | 1,546 | `PASS (0 bản ghi trùng PK)` |
-| `candles` | 49,768 | `PASS (0 bản ghi trùng PK)` |
-| `news` | 265 | `PASS (0 bản ghi trùng PK)` |
-| `news_symbols` | 338 | `PASS (0 bản ghi trùng PK)` |
+| `candles_1s` | 2,290 | `Khóa chính chặn trùng` |
+| `candles_5s` | 1,546 | `Khóa chính chặn trùng` |
+| `candles` | 49,768 | `Khóa chính chặn trùng` |
+| `news` | 265 | `Khóa chính chặn trùng` |
+| `news_symbols` | 338 | `Khóa chính chặn trùng` |
 
 ## 3. Phân bố dữ liệu theo 5 đồng coin
 

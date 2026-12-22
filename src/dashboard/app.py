@@ -24,7 +24,7 @@ if str(THIS_DIR) not in sys.path:
 import queries as q
 
 st.set_page_config(
-    page_title="Crypto Big Data & Sentiment Analytics (Part III)",
+    page_title="Crypto Big Data & Sentiment Analytics",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -107,6 +107,7 @@ def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucke
         candles_df = q.fetch_candles(conn, symbol, timeframe=timeframe, lookback_minutes=lookback_min)
         raw_news_df = q.fetch_news(conn, symbol, lookback_minutes=lookback_min)
         freshness = q.fetch_db_freshness(conn, symbol, timeframe=timeframe)
+        signals = {coin: q.fetch_signal(conn, coin) for coin in q.COINS}
     finally:
         conn.close()
 
@@ -129,6 +130,28 @@ def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucke
             }),
             use_container_width=True,
             hide_index=True,
+        )
+
+    with st.expander("🧭 Gợi ý tham khảo từ tin tức & phân tích kỹ thuật (không phải lời khuyên đầu tư)", expanded=True):
+        arrow = {1: "▲ tăng", 0: "– trung tính", -1: "▼ giảm"}
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Coin": coin, "Gợi ý": "Thiếu dữ liệu", "Tính tại (UTC+7)": q.format_vn_time(as_of and as_of.isoformat()),
+                } if sig is None else {
+                    "Coin": coin, "Gợi ý": q.SIGNAL_TEXT[sig["direction"]], "Tính tại (UTC+7)": q.format_vn_time(as_of.isoformat()),
+                    "Xu hướng (EMA9/EMA21)": arrow[sig["trend"]],
+                    "RSI(14)": f"{sig['rsi']:.1f} · {arrow[sig['rsi_vote']]}",
+                    "Tin 24 giờ": f"{sig['news_index']:+.2f} ({sig['news_count']} tin) · {arrow[sig['news_vote']]}" if sig["news_count"] else "Không có tin",
+                }
+                for coin, (as_of, sig) in signals.items()
+            ]),
+            use_container_width=True, hide_index=True,
+        )
+        bt = q.load_json_evidence("signal_backtest.json")
+        st.caption(
+            "Chỉ nghiêng về một hướng khi ít nhất 2 trong 3 dấu hiệu cùng chiều, tính trên nến 15 phút đã đóng."
+            + (f" Kiểm tra trên dữ liệu cũ: đúng hướng sau 1 giờ {bt['correct']}/{bt['directional_signals']} lần ({bt['hit_rate']:.0%})." if bt else "")
         )
 
     for alert in alerts:
@@ -217,7 +240,7 @@ with tab_news:
             else:
                 st.plotly_chart(q.build_source_bias_figure(source_df), use_container_width=True)
         with col_bench:
-            st.subheader("3. Đối chứng 4 mô hình Sentiment (NV 13)")
+            st.subheader("3. Đối chứng 4 mô hình Sentiment")
             nv13 = q.load_json_evidence("nv13_sentiment_benchmark.json")
             if nv13 and nv13.get("models"):
                 bdf = pd.DataFrame([
@@ -471,7 +494,7 @@ def render_system_monitoring():
 
     cm = snap.get("continuous_monitor")
     if cm:
-        st.subheader("6. Giám sát chạy Streaming thực tế liên tục (Mục 1 / Mục III)")
+        st.subheader("6. Giám sát chạy Streaming thực tế liên tục")
         st.caption(
             f"Phiên hiện tại bắt đầu `{cm.get('session_start_utc')}` · Thời lượng thực đo: **`{cm.get('elapsed_minutes')} phút`** / mục tiêu `{cm.get('target_hours')} giờ` · "
             f"Giao dịch Kraken duy nhất: `{cm.get('trades_total_unique', 0):,}` (0 trùng) · Tin RSS: `{cm.get('news_jsonl_unique', 0):,}` · "

@@ -1,4 +1,4 @@
-# Giám sát Chạy Streaming Thực tế Liên tục (Mục III — Mục tiêu 12–24 giờ)
+# Giám sát Chạy Streaming Thực tế Liên tục (Mục tiêu 12–24 giờ)
 
 - **Thời điểm bắt đầu phiên giám sát**: `2026-12-22T03:59:29Z`
 - **Thời điểm cập nhật mới nhất**: `2026-12-22T06:30:04Z`

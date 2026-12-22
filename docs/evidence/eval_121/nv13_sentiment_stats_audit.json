@@ -1,0 +1,249 @@
+{
+  "generated_at_utc": "2026-12-22 17:39:43 UTC",
+  "dataset": "nv13_predictions_per_article.csv",
+  "total_articles": 104,
+  "model_confidence_intervals": [
+    {
+      "name": "VADER (headline+summary)",
+      "n": 104,
+      "correct": 45,
+      "accuracy": 0.4327,
+      "acc_wilson_95ci": [
+        0.3416,
+        0.5286
+      ],
+      "acc_boot_95ci": [
+        0.3365,
+        0.5288
+      ],
+      "macro_f1": 0.4071,
+      "f1_boot_95ci": [
+        0.3123,
+        0.4974
+      ],
+      "conf_ge_80_count": 14,
+      "conf_ge_80_coverage_pct": 13.5,
+      "conf_ge_80_accuracy": 0.5,
+      "conf_lt_80_count": 90,
+      "conf_lt_80_accuracy": 0.4222
+    },
+    {
+      "name": "FinBERT (headline only)",
+      "n": 104,
+      "correct": 59,
+      "accuracy": 0.5673,
+      "acc_wilson_95ci": [
+        0.4714,
+        0.6584
+      ],
+      "acc_boot_95ci": [
+        0.4712,
+        0.6635
+      ],
+      "macro_f1": 0.5476,
+      "f1_boot_95ci": [
+        0.4426,
+        0.6473
+      ],
+      "conf_ge_80_count": 75,
+      "conf_ge_80_coverage_pct": 72.1,
+      "conf_ge_80_accuracy": 0.6133,
+      "conf_lt_80_count": 29,
+      "conf_lt_80_accuracy": 0.4483
+    },
+    {
+      "name": "FinBERT (headline+summary)",
+      "n": 104,
+      "correct": 64,
+      "accuracy": 0.6154,
+      "acc_wilson_95ci": [
+        0.5194,
+        0.7032
+      ],
+      "acc_boot_95ci": [
+        0.5192,
+        0.7115
+      ],
+      "macro_f1": 0.6141,
+      "f1_boot_95ci": [
+        0.5114,
+        0.7091
+      ],
+      "conf_ge_80_count": 61,
+      "conf_ge_80_coverage_pct": 58.7,
+      "conf_ge_80_accuracy": 0.6885,
+      "conf_lt_80_count": 43,
+      "conf_lt_80_accuracy": 0.5116
+    },
+    {
+      "name": "CryptoBERT (headline+summary)",
+      "n": 104,
+      "correct": 41,
+      "accuracy": 0.3942,
+      "acc_wilson_95ci": [
+        0.3057,
+        0.4903
+      ],
+      "acc_boot_95ci": [
+        0.3077,
+        0.4904
+      ],
+      "macro_f1": 0.3099,
+      "f1_boot_95ci": [
+        0.2194,
+        0.4045
+      ],
+      "conf_ge_80_count": 13,
+      "conf_ge_80_coverage_pct": 12.5,
+      "conf_ge_80_accuracy": 0.1538,
+      "conf_lt_80_count": 91,
+      "conf_lt_80_accuracy": 0.4286
+    }
+  ],
+  "mcnemar_paired_tests": [
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "FinBERT (headline only)",
+      "both_correct": 48,
+      "a_correct_b_wrong": 16,
+      "a_wrong_b_correct": 11,
+      "both_wrong": 29,
+      "discordant_total": 27,
+      "mcnemar_chi2_cc": 0.5926,
+      "p_exact": 0.442068,
+      "significant_5pct": false
+    },
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "CryptoBERT (headline+summary)",
+      "both_correct": 25,
+      "a_correct_b_wrong": 39,
+      "a_wrong_b_correct": 16,
+      "both_wrong": 24,
+      "discordant_total": 55,
+      "mcnemar_chi2_cc": 8.8,
+      "p_exact": 0.002667,
+      "significant_5pct": true
+    },
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "VADER (headline+summary)",
+      "both_correct": 28,
+      "a_correct_b_wrong": 36,
+      "a_wrong_b_correct": 17,
+      "both_wrong": 23,
+      "discordant_total": 53,
+      "mcnemar_chi2_cc": 6.1132,
+      "p_exact": 0.01266,
+      "significant_5pct": true
+    }
+  ],
+  "summary_impact_analysis": {
+    "total_articles_with_summary": 104,
+    "predictions_changed_by_summary": 30,
+    "improved_wrong_to_right": 16,
+    "degraded_right_to_wrong": 11,
+    "net_gain_articles": 5,
+    "net_accuracy_gain_pct": 4.81,
+    "improved_examples": [
+      {
+        "id": "4",
+        "symbol": "XRP",
+        "headline": "XRP Whale Withdrawals Crash 76% on Binance, Hitting a Six Year Low",
+        "manual": "negative"
+      },
+      {
+        "id": "17",
+        "symbol": "XRP",
+        "headline": "Ledger attack spreads to EU, AI finds ’18 trillion XRP’ bug: Hodler’s Digest",
+        "manual": "negative"
+      },
+      {
+        "id": "20",
+        "symbol": "XRP",
+        "headline": "Ripple invests in Zilo and Licuido to assist tokenized capital markets push",
+        "manual": "positive"
+      },
+      {
+        "id": "29",
+        "symbol": "SOL",
+        "headline": "Solana’s Next Upgrade Could Break Existing Apps As Developers Face New Warning",
+        "manual": "neutral"
+      },
+      {
+        "id": "30",
+        "symbol": "SOL",
+        "headline": "Zelle Moves $1.25 Million On Solana — Could This Be A Turning Point For SOL?",
+        "manual": "positive"
+      }
+    ],
+    "degraded_examples": [
+      {
+        "id": "3",
+        "symbol": "XRP",
+        "headline": "XRP Whale Deposits Nearly Vanish on Upbit: 6.46 Billion XRP Still on the Exchange",
+        "manual": "neutral"
+      },
+      {
+        "id": "12",
+        "symbol": "XRP",
+        "headline": "XRP Ledger Fix Upgrade Faces November 4 Earliest Activation After Vote Reset",
+        "manual": "neutral"
+      },
+      {
+        "id": "16",
+        "symbol": "XRP",
+        "headline": "XRP Ledger defends emergency patch for unlimited XRP bug",
+        "manual": "neutral"
+      },
+      {
+        "id": "25",
+        "symbol": "SOL",
+        "headline": "Is Solana a Good Investment at $57? A Major Inflation Cut Is Coming",
+        "manual": "neutral"
+      },
+      {
+        "id": "58",
+        "symbol": "HYPE",
+        "headline": "House Oversight Chair Comer Probes Crypto.com, Hyperliquid & PredictIt Over Identity Checks",
+        "manual": "negative"
+      },
+      {
+        "id": "73",
+        "symbol": "ETH",
+        "headline": "Tom Lee's Bitmine Hits 5% of Ethereum Supply With Latest ETH Purchase",
+        "manual": "positive"
+      },
+      {
+        "id": "82",
+        "symbol": "ETH",
+        "headline": "Ethereum Foundation declares ‘war mode’ to fast-track quantum security",
+        "manual": "neutral"
+      },
+      {
+        "id": "86",
+        "symbol": "ETH",
+        "headline": "Ethereum devs set Glamsterdam’s Hoodi rollout for mid-December after delays",
+        "manual": "neutral"
+      },
+      {
+        "id": "90",
+        "symbol": "ETH",
+        "headline": "Ethereum’s new DeFi security tool raises questions over censorship",
+        "manual": "neutral"
+      },
+      {
+        "id": "96",
+        "symbol": "ETH",
+        "headline": "Binance booted from EU, EthLabs rises up to save Ethereum: Hodler's Digest June 14-28",
+        "manual": "neutral"
+      },
+      {
+        "id": "107",
+        "symbol": "BTC",
+        "headline": "Bitcoin developers publish revised ‘Waystone’ quantum upgrade proposal following community pushback",
+        "manual": "neutral"
+      }
+    ]
+  }
+}

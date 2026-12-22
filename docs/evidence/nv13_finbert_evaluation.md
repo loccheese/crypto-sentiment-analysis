@@ -1,4 +1,4 @@
-# NV 13 — Đánh giá & So sánh có kiểm soát 4 cấu hình Phân tích Cảm xúc trên 50 bài báo RSS thực tế
+# Đánh giá & So sánh có kiểm soát 4 cấu hình Phân tích Cảm xúc trên 50 bài báo RSS thực tế
 
 - **Thời điểm chạy**: `2026-12-22 03:22:25 UTC`
 - **Tập dữ liệu**: `50` bài báo thực tế (phục hồi được tóm tắt gốc cho `50/50` bài; `46/50` bài có nhắc trực tiếp tên/ticker coin trong văn bản).

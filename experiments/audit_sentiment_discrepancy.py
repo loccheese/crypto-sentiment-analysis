@@ -57,7 +57,7 @@ def run_audit(run_live_control=True):
     raw_rows, raw_by_url = load_jsonl_by_url(DATA / "news_raw.jsonl")
     scored_rows, scored_by_url = load_jsonl_by_url(DATA / "news_scored.jsonl")
 
-    # Also read NV14 DB labels for cross-verification
+    # Also read stored DB labels for cross-verification
     db_by_url = {}
     db_path = DATA / "app.db"
     if db_path.exists():
@@ -199,7 +199,7 @@ def run_audit(run_live_control=True):
     # Write Markdown audit summaries
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     md_50 = [
-        "# Kiểm toán chênh lệch 50 bài NV13 vs NV14 (Mục 2.1 & 2.2)",
+        "# Kiểm toán chênh lệch 50 bài: đánh giá độc lập và nhãn lưu trong SQLite",
         "",
         f"- **Thời điểm kiểm toán**: `{ts}`",
         f"- **Mô hình kiểm chứng**: `{scorer.model_id if scorer else 'N/A'}` (thiết bị: `{scorer.device if scorer else 'N/A'}`)",
@@ -214,13 +214,13 @@ def run_audit(run_live_control=True):
         f"| **Nhãn lưu sẵn trong `data/app.db` (từ `score.py`)** | {correct_stored}/50 | `{correct_stored / 50 * 100:.2f}%` | Khớp tái lập 100% với cấu hình B: `{reproduced_exact}/50` |",
         "",
         f"- **Số bài có nhãn dự đoán thay đổi giữa `headline` và `headline + summary`**: **`{disagree_hl_vs_hlsum}/50`**.",
-        f"- **Xác minh nguyên nhân**: 100% các trường hợp sai khác giữa báo cáo NV13 cũ (`eval_sentiment.py` chỉ truyền `headline`) và nhãn lưu ở NV14 (`score.py` truyền `headline + summary`) được tái lập chính xác và xuất phát từ việc bổ sung văn bản tóm tắt (`summary`).",
+        f"- **Xác minh nguyên nhân**: 100% các trường hợp sai khác giữa báo cáo đánh giá cũ (`eval_sentiment.py` chỉ truyền `headline`) và nhãn lưu trong SQLite (`score.py` truyền `headline + summary`) được tái lập chính xác và xuất phát từ việc bổ sung văn bản tóm tắt (`summary`).",
         f"- Bảng chi tiết từng bài được lưu tại `docs/evidence/audit_50_articles_discrepancy.csv`.",
     ]
     (EVIDENCE / "audit_50_articles_discrepancy.md").write_text("\n".join(md_50) + "\n", encoding="utf-8")
 
     md_tag = [
-        "# Kiểm toán quy tắc gắn thẻ Coin trên `data/news_raw.jsonl` (Mục 2.5)",
+        "# Kiểm toán quy tắc gắn thẻ Coin trên `data/news_raw.jsonl`",
         "",
         f"- **Thời điểm kiểm toán**: `{ts}`",
         f"- **Tổng số bài duy nhất trong `data/news_raw.jsonl`**: `{len(raw_rows)}`",

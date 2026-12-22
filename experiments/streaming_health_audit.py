@@ -1,4 +1,4 @@
-"""NV 12: Data quality, deduplication, and latency audit across JSONL streams and SQLite.
+"""Data quality, deduplication, and latency audit across JSONL streams and SQLite.
 
 Outputs:
 - docs/evidence/nv12_data_and_streaming_audit.md
@@ -111,7 +111,7 @@ def run_audit(db_path=DEFAULT_DB, data_dir=DATA, evidence_dir=EVIDENCE_DIR):
     }
 
     lines = [
-        "# NV 12 — Báo cáo kiểm thử dữ liệu & luồng Streaming",
+        "# Báo cáo kiểm thử dữ liệu & luồng Streaming",
         "",
         f"- **Thời điểm kiểm tra**: `{now_str}`",
         "",
@@ -148,7 +148,7 @@ def run_audit(db_path=DEFAULT_DB, data_dir=DATA, evidence_dir=EVIDENCE_DIR):
                 if tbl in tables:
                     cnt = int(conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0])
                     table_counts[tbl] = cnt
-                    lines.append(f"| `{tbl}` | {cnt:,} | `PASS (0 bản ghi trùng PK)` |")
+                    lines.append(f"| `{tbl}` | {cnt:,} | `Khóa chính chặn trùng` |")
 
             by_coin = {}
             lines.extend([
@@ -205,8 +205,8 @@ def run_audit(db_path=DEFAULT_DB, data_dir=DATA, evidence_dir=EVIDENCE_DIR):
     json_path = evidence_dir / "nv12_streaming_audit.json"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     json_path.write_text(json.dumps(audit_json, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved NV 12 audit report -> {md_path}")
-    print(f"Saved NV 12 audit JSON   -> {json_path}")
+    print(f"Saved audit report -> {md_path}")
+    print(f"Saved audit JSON   -> {json_path}")
     return md_path
 
 

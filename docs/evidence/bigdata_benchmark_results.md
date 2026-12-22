@@ -1,4 +1,4 @@
-# Kiểm thử tải cô lập & Đo tách 6 chặng độ trễ hệ thống (Mục 4)
+# Kiểm thử tải cô lập & Đo tách 6 chặng độ trễ hệ thống
 
 - **Thời điểm chạy**: `2026-12-22 03:22:55 UTC`
 - **Phần cứng đo thực tế**: `16` luồng CPU, `7.2 GB` RAM.

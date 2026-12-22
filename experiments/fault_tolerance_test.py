@@ -265,7 +265,7 @@ def run_fault_tolerance_suite():
     (EVIDENCE / "bigdata_fault_tolerance.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     md = [
-        "# Kết quả kiểm thử khả năng chịu lỗi & phục hồi hệ thống (Mục 4)",
+        "# Kết quả kiểm thử khả năng chịu lỗi & phục hồi hệ thống",
         "",
         f"- **Thời điểm chạy**: `{ts}` (chạy trên môi trường cô lập, không ảnh hưởng dữ liệu thật).",
         f"- **Kết quả tổng thể**: **`{payload['passed_scenarios']}/{payload['total_scenarios']}` kịch bản ĐẠT (PASS)**.",

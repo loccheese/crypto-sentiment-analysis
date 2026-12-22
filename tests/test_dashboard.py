@@ -164,6 +164,29 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         r2.close()
 
+    # Reference signal: votes agree -> direction; a gap, a still-open candle or future news must not count
+    def bars(closes, start="2026-12-20T00:00:00Z"):
+        ts = pd.date_range(start, periods=len(closes), freq="15min").strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+        return pd.DataFrame({"ts_utc": ts, "close": [float(c) for c in closes]})
+
+    def news(published_at, pos, neg):
+        label = "positive" if pos > neg else "negative"
+        return pd.DataFrame([{"published_at": published_at, "label": label, "p_positive": pos, "p_negative": neg,
+                              "confidence": max(pos, neg), "coin_in_text": True}])
+
+    zigzag = [100 + i * 0.2 + (1 if i % 2 else 0) for i in range(22)]  # rising, but RSI stays below 70
+    as_of = q.parse_utc("2026-12-20T05:30:00.000000Z")  # close of the 22nd bar
+    good, bad = news("2026-12-20T05:00:00.000000Z", 0.9, 0.05), news("2026-12-20T05:00:00.000000Z", 0.05, 0.9)
+    up = q.compute_signal(bars(zigzag), good, as_of)
+    assert (up["trend"], up["rsi_vote"], up["news_vote"], up["direction"]) == (1, 0, 1, 1), up
+    assert q.compute_signal(bars([300 - c for c in zigzag]), bad, as_of)["direction"] == -1
+    assert q.compute_signal(bars(zigzag), bad, as_of)["direction"] == 0
+    assert q.compute_signal(bars(zigzag), news("2026-12-20T05:31:00.000000Z", 0.9, 0.05), as_of)["news_count"] == 0
+    assert q.compute_signal(bars([100 + i for i in range(22)]), good, as_of)["rsi_vote"] == -1
+    assert q.compute_signal(bars(zigzag), good, as_of - timedelta(minutes=1)) is None
+    assert q.compute_signal(bars(zigzag + [101]).drop(index=10), good, as_of + timedelta(minutes=15)) is None
+    print("PASS reference signal votes, gaps, open candle and future news")
+
     # 8. Missing DB / disconnected state must fail gracefully without exceptions
     missing_db = Path(tmp) / "does_not_exist.db"
     assert q.open_readonly_db(missing_db) is None

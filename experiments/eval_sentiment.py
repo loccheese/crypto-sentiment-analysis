@@ -1,4 +1,4 @@
-"""NV 13: Controlled 4-model Sentiment Benchmark on 50 real RSS crypto articles.
+"""Controlled 4-model Sentiment Benchmark on 50 real RSS crypto articles.
 
 Benchmarks on the EXACT same 50 real articles (recovering original RSS summaries from data/):
   1. VADER (lexicon baseline, headline + summary; compound >= 0.05 pos, <= -0.05 neg)
@@ -383,7 +383,7 @@ def run_evaluation(benchmark_path=BENCHMARK_PATH, evidence_dir=EVIDENCE_DIR, sco
 
     # 5. Write Markdown report
     lines = [
-        "# NV 13 — Đánh giá & So sánh có kiểm soát 4 cấu hình Phân tích Cảm xúc trên 50 bài báo RSS thực tế",
+        f"# Đánh giá & So sánh có kiểm soát 4 cấu hình Phân tích Cảm xúc trên {len(items)} bài báo RSS thực tế",
         "",
         f"- **Thời điểm chạy**: `{ts_str}`",
         f"- **Tập dữ liệu**: `{len(items)}` bài báo thực tế (phục hồi được tóm tắt gốc cho `{has_sum_total}/{len(items)}` bài; `{text_ver_total}/{len(items)}` bài có nhắc trực tiếp tên/ticker coin trong văn bản).",
@@ -391,7 +391,7 @@ def run_evaluation(benchmark_path=BENCHMARK_PATH, evidence_dir=EVIDENCE_DIR, sco
         "",
         "## 1. Bảng so sánh tổng hợp các cấu hình mô hình",
         "",
-        "| Cấu hình mô hình | Phiên bản / Revision | Thiết bị | Accuracy (50 bài) | Macro-F1 | Accuracy nhóm nhắc coin trực tiếp | Thời gian TB (ms/bài) |",
+        f"| Cấu hình mô hình | Phiên bản / Revision | Thiết bị | Accuracy ({len(items)} bài) | Macro-F1 | Accuracy nhóm nhắc coin trực tiếp | Thời gian TB (ms/bài) |",
         "| :--- | :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
     for r in results:
@@ -445,7 +445,7 @@ def run_evaluation(benchmark_path=BENCHMARK_PATH, evidence_dir=EVIDENCE_DIR, sco
     md_path = evidence_dir / "nv13_finbert_evaluation.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"Saved NV 13 benchmark -> {json_path} & {md_path}")
+    print(f"Saved benchmark -> {json_path} & {md_path}")
     for r in results:
         print(f"  - {r['name']}: Acc={r['accuracy']:.2%}, Macro-F1={r['macro_f1']:.4f}, Latency={r['latency_mean_ms']:.1f}ms ({r['model_id']})")
     return {

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    NV 11 One-Command System Launcher for Crypto Sentiment Analysis (Streaming or Offline mode).
+    One-Command System Launcher for Crypto Sentiment Analysis (Streaming or Offline mode).
 .DESCRIPTION
     - Streaming mode (default): verifies Docker Desktop, brings up Redpanda + Flink, checks Flink REST API
       to submit candles.sql ONLY if no RUNNING 'candles' job exists (preventing duplicate candle emission),

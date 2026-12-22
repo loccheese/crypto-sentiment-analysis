@@ -104,7 +104,7 @@ def build_annotation_kit(per_coin_target=25, seed=2026):
 
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     guide = [
-        "# Hướng dẫn gán nhãn độc lập bộ dữ liệu đánh giá Sentiment (Mục 3)",
+        "# Hướng dẫn gán nhãn độc lập bộ dữ liệu đánh giá Sentiment",
         "",
         f"- **Thời điểm trích mẫu**: `{ts}` (seed=`{seed}`, **tách hoàn toàn** khỏi 50 bài kiểm toán/chỉnh quy tắc `finbert_eval_benchmark.jsonl`).",
         f"- **Tổng số bài trích xuất**: **`{len(rows_out)}`** bài duy nhất có nhắc trực tiếp tên/ticker coin trong văn bản (`BTC`: {counts_by_coin['BTC']}, `ETH`: {counts_by_coin['ETH']}, `SOL`: {counts_by_coin['SOL']}, `XRP`: {counts_by_coin['XRP']}, `HYPE`: {counts_by_coin['HYPE']}).",

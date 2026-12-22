@@ -1,4 +1,4 @@
-# Crypto Sentiment Analysis (Phần III)
+# Crypto Sentiment Analysis
 
 Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và trực quan hóa 4 Tab trên **Streamlit + Plotly**.
 
@@ -99,6 +99,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python experiments/price_impact.py                  # Event Study RQ1-RQ5, CAR [-30m,+60m], Bootstrap, Holm, độ nhạy
 .venv\Scripts\python experiments/forecast_control.py              # đối chứng mô hình phân loại chia theo thời gian (LogReg A/B, RF)
 .venv\Scripts\python experiments/audit_financial_study.py         # kiểm toán mất mẫu, selection bias, max_lag 30/60/120/300s, CAR/Beta & rò rỉ
+.venv\Scripts\python experiments/signal_backtest.py               # kiểm tra gợi ý tham khảo trên Dashboard bằng dữ liệu cũ
 .venv\Scripts\python experiments/streaming_health_audit.py        # kiểm toán luồng thực tế & toàn vẹn SQLite
 .venv\Scripts\python -u experiments/benchmark_redpanda_flink.py   # kiểm thử tải TÍCH HỢP THỰC TẾ qua Docker Redpanda + Flink & 5/5 phục hồi container
 .venv\Scripts\python -u experiments/continuous_streaming_monitor.py --target-hours 12 --interval-sec 60  # giám sát streaming liên tục 12-24h

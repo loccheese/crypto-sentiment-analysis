@@ -1,4 +1,4 @@
-# Kiểm toán quy tắc gắn thẻ Coin trên `data/news_raw.jsonl` (Mục 2.5)
+# Kiểm toán quy tắc gắn thẻ Coin trên `data/news_raw.jsonl`
 
 - **Thời điểm kiểm toán**: `2026-12-22 03:16:55 UTC`
 - **Tổng số bài duy nhất trong `data/news_raw.jsonl`**: `265`

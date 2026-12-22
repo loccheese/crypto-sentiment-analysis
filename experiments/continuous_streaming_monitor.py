@@ -217,7 +217,7 @@ def write_summary(snap, log_path):
     sum_json.write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
-        "# Giám sát Chạy Streaming Thực tế Liên tục (Mục III — Mục tiêu 12–24 giờ)",
+        "# Giám sát Chạy Streaming Thực tế Liên tục (Mục tiêu 12–24 giờ)",
         "",
         f"- **Thời điểm bắt đầu phiên giám sát**: `{snap['session_start_utc']}`",
         f"- **Thời điểm cập nhật mới nhất**: `{snap['timestamp_utc']}`",

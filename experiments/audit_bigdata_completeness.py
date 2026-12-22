@@ -210,7 +210,7 @@ def run_audit():
     j_out.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
-        "# Kiểm toán Tính đầy đủ Thực nghiệm Big Data & Chống nhiễm dữ liệu giả lập (Mục 4)",
+        "# Kiểm toán Tính đầy đủ Thực nghiệm Big Data & Chống nhiễm dữ liệu giả lập",
         "",
         f"- **Thời điểm kiểm toán**: `{ts_now}`",
         f"- **Số mức tải & lượt đo Docker thực**: `{len(xs)}` mức (`10..3.000 tx/s`) × 3 lượt = `{audit['live_docker_benchmark_summary']['total_trials']}` lượt (`0` mất lệnh, `0` trùng, `0` sai lệch OHLCV; Output Flink cực đại `{audit['live_docker_benchmark_summary']['max_output_throughput_tx_s']:,.1f} tx/s`).",

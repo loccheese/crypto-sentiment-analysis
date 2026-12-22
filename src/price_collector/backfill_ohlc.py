@@ -1,6 +1,6 @@
 """Fetch recent 1m OHLCV candles and backfill [-35m, +65m] news windows from Kraken public REST API.
 
-Matches the verified Kraken source from NV 2 & NV 5 (no API key needed):
+Matches the verified Kraken source (no API key needed):
 1) Pulls latest 720 closed 1m candles (~12h) via public/OHLC for continuous Dashboard charts.
 2) With --news-windows: pulls exact historical Kraken trades via public/Trades covering
    [t0 - 35m, t0 + 65m] around every scored news article (30m pre + 60m post + 5m baseline buffer)

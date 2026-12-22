@@ -1,4 +1,4 @@
-"""NV 14: Rigorous Financial Event Study (RQ1-RQ5), [-30m,+60m] CAR curves, and Statistical Tests.
+"""Rigorous Financial Event Study (RQ1-RQ5), [-30m,+60m] CAR curves, and Statistical Tests.
 
 Uses shared zero-look-ahead src/analytics/alignment.py (100% identical to Dashboard):
 - Primary sample: text-verified (article, coin) pairs (coin explicitly mentioned in headline/summary),
@@ -517,7 +517,7 @@ def analyze_price_impact(db_path=DEFAULT_DB, evidence_dir=EVIDENCE_DIR):
 
     # ---------------- Write Comprehensive Markdown Report ----------------
     lines = [
-        "# NV 14 — Nghiên cứu sự kiện (Event Study) & Phân tích định lượng RQ1–RQ5",
+        "# Nghiên cứu sự kiện (Event Study) & Phân tích định lượng RQ1–RQ5",
         "",
         f"- **Thời điểm thống kê**: `{ts_now}`",
         f"- **Quy tắc ghép giá (Zero-Look-Ahead dùng chung Dashboard)**: giữ nguyên `published_at` UTC, chỉ chọn nến 1 phút đã đóng có `candle_end <= published_at + h` (`max_lag <= 300s`), loại nến vắt qua `published_at` khỏi cả hai phía của Volume Ratio (`±15 phút`, `min_bars >= 5`).",
@@ -637,7 +637,7 @@ def analyze_price_impact(db_path=DEFAULT_DB, evidence_dir=EVIDENCE_DIR):
 
     md_path = evidence_dir / "nv14_price_impact.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Saved NV 14 Event Study -> {json_path} & {md_path}")
+    print(f"Saved Event Study -> {json_path} & {md_path}")
     print(f"Primary text-verified sample: {unique_articles_tv} articles ({len(df)} pairs), valid +15m={int(df['ret_15m_pct'].notna().sum()) if not df.empty else 0}, valid VR={len(vol_valid)}")
     return {"candle_rows": n_candles, "news_rows": n_pairs_all, "matched_rows": len(plot_rows), "valid_vol": len(vol_valid)}
 

@@ -148,7 +148,7 @@ def summarize_log(log_path=LOG_PATH, out_dir=EVIDENCE):
     j_out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     md_lines = [
-        "# Báo cáo Tổng hợp Chạy Streaming Thực tế Liên tục (Mục 1)",
+        "# Báo cáo Tổng hợp Chạy Streaming Thực tế Liên tục",
         "",
         f"- **Trạng thái phiên**: **`{summary['status']}`** (`{summary['elapsed_minutes']:.2f}` phút = `{summary['elapsed_hours']:.3f}` giờ / mục tiêu `{target_h:.0f}` giờ; `{summary['snapshots_count']}` mốc log liên tiếp).",
         f"- **Bắt đầu → Cập nhật mới nhất**: `{summary['session_start_utc']}` → `{summary['latest_snapshot_utc']}`.",

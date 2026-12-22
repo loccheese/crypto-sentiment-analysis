@@ -1,0 +1,338 @@
+{
+  "generated_at_utc": "2026-12-22 17:39:41 UTC",
+  "dataset_path": "gold_agreed_articles.jsonl",
+  "total_articles": 104,
+  "articles_with_summary": 104,
+  "text_verified_articles": 104,
+  "primary_model_name": "FinBERT (headline+summary)",
+  "models": [
+    {
+      "name": "VADER (headline+summary)",
+      "model_id": "vaderSentiment@3.3.2",
+      "device": "cpu",
+      "input_mode": "headline + summary",
+      "total": 104,
+      "correct": 45,
+      "accuracy": 0.4327,
+      "macro_f1": 0.4071,
+      "text_verified_total": 104,
+      "text_verified_accuracy": 0.4327,
+      "high_conf_count": 14,
+      "high_conf_accuracy": 0.5,
+      "low_conf_count": 90,
+      "low_conf_accuracy": 0.4222,
+      "latency_mean_ms": 0.26,
+      "latency_p50_ms": 0.19,
+      "per_class": {
+        "positive": {
+          "precision": 0.4286,
+          "recall": 0.7297,
+          "f1": 0.54,
+          "support": 37
+        },
+        "neutral": {
+          "precision": 0.5,
+          "recall": 0.1591,
+          "f1": 0.2414,
+          "support": 44
+        },
+        "negative": {
+          "precision": 0.4074,
+          "recall": 0.4783,
+          "f1": 0.44,
+          "support": 23
+        }
+      },
+      "per_coin": {
+        "BTC": {
+          "total": 21,
+          "correct": 9,
+          "accuracy": 0.4286
+        },
+        "ETH": {
+          "total": 19,
+          "correct": 6,
+          "accuracy": 0.3158
+        },
+        "SOL": {
+          "total": 23,
+          "correct": 11,
+          "accuracy": 0.4783
+        },
+        "XRP": {
+          "total": 19,
+          "correct": 12,
+          "accuracy": 0.6316
+        },
+        "HYPE": {
+          "total": 22,
+          "correct": 7,
+          "accuracy": 0.3182
+        }
+      },
+      "confusion_matrix": [
+        [
+          27,
+          6,
+          4
+        ],
+        [
+          25,
+          7,
+          12
+        ],
+        [
+          11,
+          1,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "FinBERT (headline only)",
+      "model_id": "ProsusAI/finbert@0bc2ac10dda6",
+      "device": "cpu",
+      "input_mode": "headline only",
+      "total": 104,
+      "correct": 59,
+      "accuracy": 0.5673,
+      "macro_f1": 0.5476,
+      "text_verified_total": 104,
+      "text_verified_accuracy": 0.5673,
+      "high_conf_count": 75,
+      "high_conf_accuracy": 0.6133,
+      "low_conf_count": 29,
+      "low_conf_accuracy": 0.4483,
+      "latency_mean_ms": 52.93,
+      "latency_p50_ms": 52.06,
+      "per_class": {
+        "positive": {
+          "precision": 0.6818,
+          "recall": 0.4054,
+          "f1": 0.5085,
+          "support": 37
+        },
+        "neutral": {
+          "precision": 0.5323,
+          "recall": 0.75,
+          "f1": 0.6226,
+          "support": 44
+        },
+        "negative": {
+          "precision": 0.55,
+          "recall": 0.4783,
+          "f1": 0.5116,
+          "support": 23
+        }
+      },
+      "per_coin": {
+        "BTC": {
+          "total": 21,
+          "correct": 12,
+          "accuracy": 0.5714
+        },
+        "ETH": {
+          "total": 19,
+          "correct": 13,
+          "accuracy": 0.6842
+        },
+        "SOL": {
+          "total": 23,
+          "correct": 11,
+          "accuracy": 0.4783
+        },
+        "XRP": {
+          "total": 19,
+          "correct": 9,
+          "accuracy": 0.4737
+        },
+        "HYPE": {
+          "total": 22,
+          "correct": 14,
+          "accuracy": 0.6364
+        }
+      },
+      "confusion_matrix": [
+        [
+          15,
+          20,
+          2
+        ],
+        [
+          4,
+          33,
+          7
+        ],
+        [
+          3,
+          9,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "FinBERT (headline+summary)",
+      "model_id": "ProsusAI/finbert@0bc2ac10dda6",
+      "device": "cpu",
+      "input_mode": "headline + summary",
+      "total": 104,
+      "correct": 64,
+      "accuracy": 0.6154,
+      "macro_f1": 0.6141,
+      "text_verified_total": 104,
+      "text_verified_accuracy": 0.6154,
+      "high_conf_count": 61,
+      "high_conf_accuracy": 0.6885,
+      "low_conf_count": 43,
+      "low_conf_accuracy": 0.5116,
+      "latency_mean_ms": 89.4,
+      "latency_p50_ms": 79.9,
+      "per_class": {
+        "positive": {
+          "precision": 0.8077,
+          "recall": 0.5676,
+          "f1": 0.6667,
+          "support": 37
+        },
+        "neutral": {
+          "precision": 0.5577,
+          "recall": 0.6591,
+          "f1": 0.6042,
+          "support": 44
+        },
+        "negative": {
+          "precision": 0.5385,
+          "recall": 0.6087,
+          "f1": 0.5714,
+          "support": 23
+        }
+      },
+      "per_coin": {
+        "BTC": {
+          "total": 21,
+          "correct": 16,
+          "accuracy": 0.7619
+        },
+        "ETH": {
+          "total": 19,
+          "correct": 10,
+          "accuracy": 0.5263
+        },
+        "SOL": {
+          "total": 23,
+          "correct": 15,
+          "accuracy": 0.6522
+        },
+        "XRP": {
+          "total": 19,
+          "correct": 9,
+          "accuracy": 0.4737
+        },
+        "HYPE": {
+          "total": 22,
+          "correct": 14,
+          "accuracy": 0.6364
+        }
+      },
+      "confusion_matrix": [
+        [
+          21,
+          16,
+          0
+        ],
+        [
+          3,
+          29,
+          12
+        ],
+        [
+          2,
+          7,
+          14
+        ]
+      ]
+    },
+    {
+      "name": "CryptoBERT (headline+summary)",
+      "model_id": "ElKulako/cryptobert@9e37c910fe87",
+      "device": "cpu",
+      "input_mode": "headline + summary",
+      "total": 104,
+      "correct": 41,
+      "accuracy": 0.3942,
+      "macro_f1": 0.3099,
+      "text_verified_total": 104,
+      "text_verified_accuracy": 0.3942,
+      "high_conf_count": 13,
+      "high_conf_accuracy": 0.1538,
+      "low_conf_count": 91,
+      "low_conf_accuracy": 0.4286,
+      "latency_mean_ms": 85.68,
+      "latency_p50_ms": 78.5,
+      "per_class": {
+        "positive": {
+          "precision": 0.381,
+          "recall": 0.2162,
+          "f1": 0.2759,
+          "support": 37
+        },
+        "neutral": {
+          "precision": 0.3875,
+          "recall": 0.7045,
+          "f1": 0.5,
+          "support": 44
+        },
+        "negative": {
+          "precision": 0.6667,
+          "recall": 0.087,
+          "f1": 0.1538,
+          "support": 23
+        }
+      },
+      "per_coin": {
+        "BTC": {
+          "total": 21,
+          "correct": 9,
+          "accuracy": 0.4286
+        },
+        "ETH": {
+          "total": 19,
+          "correct": 5,
+          "accuracy": 0.2632
+        },
+        "SOL": {
+          "total": 23,
+          "correct": 13,
+          "accuracy": 0.5652
+        },
+        "XRP": {
+          "total": 19,
+          "correct": 7,
+          "accuracy": 0.3684
+        },
+        "HYPE": {
+          "total": 22,
+          "correct": 7,
+          "accuracy": 0.3182
+        }
+      },
+      "confusion_matrix": [
+        [
+          8,
+          29,
+          0
+        ],
+        [
+          12,
+          31,
+          1
+        ],
+        [
+          1,
+          20,
+          2
+        ]
+      ]
+    }
+  ]
+}

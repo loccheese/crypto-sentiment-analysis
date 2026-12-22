@@ -93,7 +93,7 @@ def build_comparison():
 
     o = payload["overall"]
     lines = [
-        "# Đối chiếu Thực nghiệm Tài chính TRƯỚC và SAU khi Mở rộng Lịch sử Kraken (Mục 3)",
+        "# Đối chiếu Thực nghiệm Tài chính TRƯỚC và SAU khi Mở rộng Lịch sử Kraken",
         "",
         f"- **Thời điểm đối chiếu**: `{ts_now}`",
         f"- **Cam kết phương pháp luận**: {payload['method_unchanged_guarantee']}",

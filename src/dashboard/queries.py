@@ -672,6 +672,55 @@ def detect_alerts(candles_df, news_df, freshness, symbol, timeframe="1m", now_ut
     return alerts
 
 
+SIGNAL_TEXT = {1: "🟢 Nghiêng tăng", 0: "⚪ Chưa rõ", -1: "🔴 Nghiêng giảm"}
+
+
+def compute_signal(candles_15m, news_df, as_of):
+    """Rule-based reference signal from closed 15m candles and the last 24h of news; None when candles are missing.
+
+    Trend (EMA9 vs EMA21), RSI(14) and news each vote -1/0/+1; two votes in the same direction are needed.
+    """
+    if candles_15m.empty:
+        return None
+    starts = pd.to_datetime(candles_15m["ts_utc"], utc=True)
+    closed = candles_15m[starts + pd.Timedelta(minutes=15) <= as_of].tail(22)
+    starts = starts.loc[closed.index]
+    if len(closed) < 22 or starts.iloc[-1] - starts.iloc[0] != pd.Timedelta(minutes=15 * 21):
+        return None  # too short, or a gap inside the window would distort the indicators
+
+    close = closed["close"]
+    ema9, ema21 = (close.ewm(span=n, adjust=False).mean().iloc[-1] for n in (9, 21))
+    trend = int(ema9 > ema21) - int(ema9 < ema21)
+    delta = close.diff().tail(14)
+    gain, loss = delta.clip(lower=0).sum(), -delta.clip(upper=0).sum()
+    rsi = 100.0 * gain / (gain + loss) if gain + loss else 50.0
+    rsi_vote = 1 if rsi < 30 else -1 if rsi > 70 else 0
+
+    if not news_df.empty:
+        published = pd.to_datetime(news_df["published_at"], utc=True)
+        news_df = news_df[(published <= as_of) & (published > as_of - pd.Timedelta(hours=24)) & news_df["coin_in_text"]]
+    index = summarize_sentiment(news_df)["weighted_index"]
+    news_vote = 0 if index is None else 1 if index > 0.2 else -1 if index < -0.2 else 0
+
+    score = trend + rsi_vote + news_vote
+    return {
+        "direction": 1 if score >= 2 else -1 if score <= -2 else 0,
+        "trend": trend, "rsi": round(float(rsi), 1), "rsi_vote": rsi_vote,
+        "news_index": index, "news_count": len(news_df), "news_vote": news_vote,
+    }
+
+
+def fetch_signal(conn, symbol, as_of=None):
+    """Signal at `as_of`, by default the close of the coin's newest 1m candle. Returns (as_of, signal)."""
+    if as_of is None:
+        latest = fetch_db_freshness(conn, symbol)["latest_candle_utc"]
+        if not latest:
+            return None, None
+        as_of = parse_utc(latest) + timedelta(minutes=1)
+    candles = fetch_candles(conn, symbol, timeframe="15m", lookback_minutes=420, now_utc=as_of)
+    return as_of, compute_signal(candles, fetch_news(conn, symbol, now_utc=as_of), as_of)
+
+
 def build_price_volume_figure(candles_df, news_df, symbol, timeframe="1m", sentiment_bucket_min=60):
     _, _, tf_label, _ = TIMEFRAME_CONFIG.get(timeframe, ("candles", "minute_start_utc", timeframe, None))
     fig = make_subplots(

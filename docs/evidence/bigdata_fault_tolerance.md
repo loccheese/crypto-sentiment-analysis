@@ -1,4 +1,4 @@
-# Kết quả kiểm thử khả năng chịu lỗi & phục hồi hệ thống (Mục 4)
+# Kết quả kiểm thử khả năng chịu lỗi & phục hồi hệ thống
 
 - **Thời điểm chạy**: `2026-12-22 03:22:48 UTC` (chạy trên môi trường cô lập, không ảnh hưởng dữ liệu thật).
 - **Kết quả tổng thể**: **`6/6` kịch bản ĐẠT (PASS)**.
