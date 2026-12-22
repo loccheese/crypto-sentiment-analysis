@@ -1,6 +1,6 @@
 # Báo cáo Tổng hợp Chạy Streaming Thực tế Liên tục (Mục 1)
 
-- **Trạng thái phiên**: **`RUNNING_IN_PROGRESS`** (`150.60` phút = `2.510` giờ / mục tiêu `12` giờ; `149` mốc log liên tiếp).
+- **Trạng thái phiên**: **`STOPPED`** (`150.60` phút = `2.510` giờ / mục tiêu `12` giờ; `149` mốc log liên tiếp).
 - **Bắt đầu → Cập nhật mới nhất**: `2026-12-22T03:59:29Z` → `2026-12-22T06:30:04Z`.
 - **Giao dịch Kraken bổ sung trong phiên**: **`+26,650`** giao dịch (`6,191` → `32,841`; trung bình `176.96` lệnh/phút; trùng: `0`, lỗi dòng: `0`).
 - **Tin tức RSS bổ sung trong phiên**: `+15` bài (tổng `280` bài duy nhất; nguồn: `{'bitcoinist': 28, 'coindesk': 19, 'cointelegraph': 160, 'decrypt': 23, 'newsbtc': 35, 'theblock': 15}`).

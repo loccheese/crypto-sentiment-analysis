@@ -58,7 +58,9 @@ def evaluate_dual_annotations(path_a: Path, path_b: Path, label_col="article_sen
     raw_agree = sum(a == b for a, b in zip(y_a, y_b)) / len(y_a) if y_a else 0.0
 
     out_dir = path_a.parent
-    dis_path = out_dir / "disagreements_to_reconcile.csv"
+    # Each label column gets its own files; the unsuffixed ones belong to article_sentiment_label, used by --stage evaluate
+    suffix = "" if label_col == "article_sentiment_label" else f"_{label_col}"
+    dis_path = out_dir / f"disagreements_to_reconcile{suffix}.csv"
     with dis_path.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=["item_id", "news_key", "primary_coin", "headline", "label_A", "label_B", "reconciled_label"])
         w.writeheader()
@@ -71,7 +73,7 @@ def evaluate_dual_annotations(path_a: Path, path_b: Path, label_col="article_sen
         "cohens_kappa": round(kappa, 4),
         "disagreements": len(disagreements),
     }
-    (out_dir / "inter_annotator_kappa.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (out_dir / f"inter_annotator_kappa{suffix}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Cohen's Kappa ({label_col}): {kappa:.4f} | Raw agreement: {raw_agree:.2%} | Disagreements: {len(disagreements)}/{len(y_a)}")
     return summary
 

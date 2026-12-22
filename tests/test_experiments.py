@@ -120,7 +120,8 @@ with tempfile.TemporaryDirectory() as tmp:
     rep_coin = import_annotations.evaluate_dual_annotations(ann_dir / "a.csv", ann_dir / "b.csv", label_col="coin_impact_label")
     assert rep_art["total_paired"] == 4 and rep_art["disagreements"] == 1
     assert abs(rep_coin["cohens_kappa"] - 1.0) < 1e-6
-    assert (ann_dir / "disagreements_to_reconcile.csv").exists()
+    with (ann_dir / "disagreements_to_reconcile.csv").open(encoding="utf-8-sig", newline="") as f:
+        assert [r["news_key"] for r in csv.DictReader(f)] == ["k4"], "coin_impact pass must not overwrite article disagreements"
     print("PASS Dual-Annotation importer & pre-reconciliation Cohen's Kappa computation")
 
     # 7. Automated 121-article workflow guard refuses unreconciled disagreements & McNemar stats math works

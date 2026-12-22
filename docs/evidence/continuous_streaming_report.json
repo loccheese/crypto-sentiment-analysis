@@ -4,7 +4,7 @@
   "latest_snapshot_utc": "2026-12-22T06:30:04Z",
   "target_hours": 12.0,
   "completed_target_hours": false,
-  "status": "RUNNING_IN_PROGRESS",
+  "status": "STOPPED",
   "snapshots_count": 149,
   "elapsed_minutes": 150.6,
   "elapsed_hours": 2.51,

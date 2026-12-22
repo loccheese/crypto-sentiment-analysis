@@ -2,7 +2,7 @@
 
 - **Thời điểm bắt đầu phiên giám sát**: `2026-12-22T03:59:29Z`
 - **Thời điểm cập nhật mới nhất**: `2026-12-22T06:30:04Z`
-- **Tổng thời lượng hoạt động thực đo của phiên hiện tại**: **`150.60 phút` (`2.510 giờ`)** / mục tiêu `12.0 giờ` *(đang tiếp tục chạy nền liên tục, tuyệt đối không ngoại suy)*.
+- **Tổng thời lượng hoạt động thực đo của phiên hiện tại**: **`150.60 phút` (`2.510 giờ`)** / mục tiêu `12.0 giờ` *(đã dừng để chốt dữ liệu, không ngoại suy)*.
 - **Trạng thái tiến trình nền**: Price Collector = `STOPPED` | News Collector = `STOPPED`.
 
 ## 1. Thống kê giao dịch, nến & tin tức thực đo

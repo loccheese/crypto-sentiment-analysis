@@ -49,7 +49,7 @@ Sau khi Người A hoàn thành `docs/annotation/sheet_annotator_A.csv` và Ngư
 ```
 - Tự động kiểm tra thiếu ô / nhãn sai chính tả (dừng an toàn nếu chưa điền đủ 121 dòng ở cả 2 phiếu).
 - Tính **Cohen's Kappa trước khi hòa giải** và tỷ lệ đồng thuận thô cho cả `article_sentiment_label` và `coin_impact_label` → lưu tại `docs/annotation/inter_annotator_kappa_full.json`.
-- Tự động xuất mọi dòng bất đồng ra `docs/annotation/disagreements_to_reconcile.csv`.
+- Tự động xuất các dòng bất đồng về `article_sentiment_label` ra `docs/annotation/disagreements_to_reconcile.csv` (cần hòa giải) và về `coin_impact_label` ra `disagreements_to_reconcile_coin_impact_label.csv` (để tham khảo).
 
 ### Bước 2 — Hòa giải các ca bất đồng (Con người thực hiện)
 - Hai thành viên (cùng thành viên thứ 3 nếu cần) xem từng dòng trong `docs/annotation/disagreements_to_reconcile.csv`, thảo luận dựa trên mục 2 ở trên và điền nhãn thống nhất (`positive` / `neutral` / `negative`) vào cột `reconciled_label`.
