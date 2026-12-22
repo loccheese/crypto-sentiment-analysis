@@ -10,12 +10,12 @@
 
 ---
 
-## 1. Cấu trúc tệp CSV và hai cột nhãn bắt buộc
+## 1. Cấu trúc tệp CSV và cột nhãn bắt buộc
 
-Mỗi người chỉ điền vào **3 cột cuối** của phiếu được phân công (`sheet_annotator_A.csv` cho Người A, `sheet_annotator_B.csv` cho Người B) bằng chữ thường chính xác: `positive`, `neutral`, hoặc `negative`. Không xóa/đổi thứ tự dòng, không sửa `item_id` hay `news_key`.
+Mỗi người chỉ điền cột **`article_sentiment_label`** (và `notes` nếu cần) của phiếu được phân công (`sheet_annotator_A.csv` cho Người A, `sheet_annotator_B.csv` cho Người B) bằng chữ thường chính xác: `positive`, `neutral`, hoặc `negative`. Không xóa/đổi thứ tự dòng, không sửa `item_id` hay `news_key`.
 
 1. **`article_sentiment_label`** *(Cảm xúc tổng thể của bài báo)*: Đánh giá sắc thái chung dựa trên cả `headline` **và** `summary`.
-2. **`coin_impact_label`** *(Tác động kỳ vọng riêng lên `primary_coin`)*: Đánh giá tác động riêng đối với đồng coin ghi trong cột `primary_coin`.
+2. **`coin_impact_label`** *(Không dùng ở vòng này, để trống)*: Đánh giá tác động riêng đối với đồng coin ghi trong cột `primary_coin`.
 3. **`notes`** *(Tùy chọn)*: Ghi chú ngắn các ca khó, hai vế trái chiều hoặc cần thảo luận khi hòa giải.
 
 ---

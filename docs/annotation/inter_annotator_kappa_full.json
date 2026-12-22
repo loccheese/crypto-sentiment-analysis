@@ -1,0 +1,12 @@
+{
+  "generated_at_utc": "2026-12-22 16:59:04 UTC",
+  "article_sentiment": {
+    "label_column": "article_sentiment_label",
+    "total_paired": 121,
+    "raw_agreement": 0.8595,
+    "cohens_kappa": 0.7817,
+    "disagreements": 17
+  },
+  "coin_impact": null,
+  "next_step": "Fill 'reconciled_label' in docs/annotation/disagreements_to_reconcile.csv, then run --stage evaluate"
+}

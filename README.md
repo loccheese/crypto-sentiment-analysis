@@ -73,7 +73,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 
 ---
 
-## 4. Kiểm thử tự động, Thực nghiệm Khoa học & Xuất Báo cáo
+## 4. Kiểm thử tự động & Thực nghiệm
 
 ### Chạy trọn bộ 9 kịch bản Kiểm thử Đơn vị, Hợp đồng & Hồi quy
 ```powershell
@@ -104,10 +104,4 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python -u experiments/continuous_streaming_monitor.py --target-hours 12 --interval-sec 60  # giám sát streaming liên tục 12-24h
 .venv\Scripts\python experiments/benchmark_streaming.py           # kiểm thử thành phần cục bộ Python/SQLite (tách biệt)
 .venv\Scripts\python experiments/fault_tolerance_test.py          # 6/6 kiểm thử mô phỏng thành phần cục bộ (tách biệt)
-```
-
-### Tái tạo báo cáo Word 100% động từ JSON thực nghiệm
-```powershell
-.venv\Scripts\python experiments/build_report_part3.py           # -> docs/Bao_cao_Phan_III.docx & docs/Bao_cao_Phan_III.md
-.venv\Scripts\python experiments/build_task_docs.py              # -> docs/outputs_nv8_nv16/*.docx
 ```
