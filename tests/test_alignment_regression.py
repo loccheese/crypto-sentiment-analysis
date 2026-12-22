@@ -1,4 +1,4 @@
-"""Comprehensive regression tests for zero-look-ahead alignment (Antigravity_Phan_III.md Section 6).
+"""Comprehensive regression tests for zero-look-ahead alignment.
 
 Tests:
 1. Exact start-of-minute news (10:00:00) -> selects candle closing at 10:00:00 (lag 0s), NOT 10:00..10:01.

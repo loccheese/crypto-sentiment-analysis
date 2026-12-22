@@ -1,4 +1,4 @@
-"""4-Tab Streamlit + Plotly Dashboard reading SQLite in strict read-only mode (Antigravity_Phan_III.md Section 6).
+"""4-Tab Streamlit + Plotly Dashboard reading SQLite in strict read-only mode.
 
 Tabs:
   1. Market Overview    — 5-coin overview table, quick coin switcher, 6 candle timeframes, 3-tier chart & alerts

@@ -15,7 +15,7 @@ python -m venv .venv
 
 *(Nếu môi trường máy đã có sẵn PyTorch CUDA, có thể dùng `python -m venv --system-site-packages .venv` rồi cài các gói còn thiếu.)*
 
-## 2. Khởi chạy nhanh trên Windows (NV 11 — Tích hợp toàn hệ thống)
+## 2. Khởi chạy nhanh trên Windows
 
 **Collector tin phải chạy liên tục** trong một cửa sổ riêng (tránh bật hai tiến trình trùng lặp):
 
@@ -51,7 +51,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 ```powershell
 .venv\Scripts\python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút (--once để quét 1 lượt)
 .venv\Scripts\python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
-.venv\Scripts\python src/price_collector/backfill_ohlc.py --news-windows   # nạp 720 nến 1m gần nhất + cửa sổ [-35m, +65m] quanh tin
+.venv\Scripts\python src/price_collector/backfill_ohlc.py --news-windows --all-history   # nạp 720 nến 1m gần nhất + cửa sổ [-35m, +65m] quanh mọi tin (bỏ --all-history thì chỉ lấy 10 ngày gần nhất)
 ```
 
 ### Bước 3 — Đẩy luồng vào Redpanda, chấm điểm FinBERT & ghi SQLite
@@ -73,7 +73,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 
 ---
 
-## 4. Kiểm thử tự động, Thực nghiệm Khoa học & Xuất Báo cáo (NV 12 – NV 16)
+## 4. Kiểm thử tự động, Thực nghiệm Khoa học & Xuất Báo cáo
 
 ### Chạy trọn bộ 9 kịch bản Kiểm thử Đơn vị, Hợp đồng & Hồi quy
 ```powershell
@@ -85,21 +85,21 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python tests/test_sqlite_writer.py
 .venv\Scripts\python tests/test_alignment_regression.py   # hồi quy zero-look-ahead, straddling volume, AR_i, CAR
 .venv\Scripts\python tests/test_dashboard.py              # đọc chỉ đọc, 4 Tab & đối chiếu khớp 100% với price_impact.py
-.venv\Scripts\python tests/test_experiments.py            # NV 12, NV 13, NV 14, Forecast Control & Dual-Annotation Kappa
+.venv\Scripts\python tests/test_experiments.py            # streaming audit, sentiment, event study, forecast control & Dual-Annotation Kappa
 ```
 
 ### Chạy các thực nghiệm Sentiment, Event Study & Big Data (tạo toàn bộ JSON/MD/PNG trong `docs/evidence/`)
 ```powershell
 .venv\Scripts\python experiments/audit_sentiment_discrepancy.py   # đối chiếu chênh lệch 50 bài & kiểm toán tag-feed
-.venv\Scripts\python experiments/eval_sentiment.py                # NV 13: so sánh 4 cấu hình (VADER, FinBERT headline, FinBERT h+s, CryptoBERT)
+.venv\Scripts\python experiments/eval_sentiment.py                # so sánh 4 cấu hình (VADER, FinBERT headline, FinBERT h+s, CryptoBERT)
 .venv\Scripts\python experiments/sentiment_stats_audit.py         # Wilson/Bootstrap 95% CI, McNemar exact, tác động summary & coverage
 .venv\Scripts\python experiments/prepare_annotation_kit.py        # tạo 2 phiếu gán nhãn mù 121 bài độc lập (docs/annotation/)
 .venv\Scripts\python experiments/eval_121_after_annotation.py --stage kappa     # tính Cohen's Kappa khi 2 thành viên điền xong
 .venv\Scripts\python experiments/eval_121_after_annotation.py --stage evaluate  # tự động đánh giá lại 4 mô hình sau hòa giải 121 bài
-.venv\Scripts\python experiments/price_impact.py                  # NV 14: Event Study RQ1-RQ5, CAR [-30m,+60m], Bootstrap, Holm, độ nhạy
+.venv\Scripts\python experiments/price_impact.py                  # Event Study RQ1-RQ5, CAR [-30m,+60m], Bootstrap, Holm, độ nhạy
 .venv\Scripts\python experiments/forecast_control.py              # đối chứng mô hình phân loại chia theo thời gian (LogReg A/B, RF)
 .venv\Scripts\python experiments/audit_financial_study.py         # kiểm toán mất mẫu, selection bias, max_lag 30/60/120/300s, CAR/Beta & rò rỉ
-.venv\Scripts\python experiments/streaming_health_audit.py        # NV 12: kiểm toán luồng thực tế & toàn vẹn SQLite
+.venv\Scripts\python experiments/streaming_health_audit.py        # kiểm toán luồng thực tế & toàn vẹn SQLite
 .venv\Scripts\python -u experiments/benchmark_redpanda_flink.py   # kiểm thử tải TÍCH HỢP THỰC TẾ qua Docker Redpanda + Flink & 5/5 phục hồi container
 .venv\Scripts\python -u experiments/continuous_streaming_monitor.py --target-hours 12 --interval-sec 60  # giám sát streaming liên tục 12-24h
 .venv\Scripts\python experiments/benchmark_streaming.py           # kiểm thử thành phần cục bộ Python/SQLite (tách biệt)
@@ -107,8 +107,8 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 ```
 *(Xem kiểm toán đối chiếu tổng thể tại `FINAL_AUDIT_PART3.md`.)*
 
-### Tái tạo báo cáo Word 100% động từ JSON thực nghiệm (NV 15 – NV 16)
+### Tái tạo báo cáo Word 100% động từ JSON thực nghiệm
 ```powershell
 .venv\Scripts\python experiments/build_report_part3.py           # -> docs/Bao_cao_Phan_III.docx & docs/Bao_cao_Phan_III.md
-.venv\Scripts\python experiments/build_task_docs.py              # -> docs/outputs_nv8_nv16/NV08..NV16.docx
+.venv\Scripts\python experiments/build_task_docs.py              # -> docs/outputs_nv8_nv16/*.docx
 ```

@@ -27,7 +27,7 @@ Tài liệu này hướng dẫn thành viên tiếp nhận mã nguồn, dữ li�
 
 ## 2. Danh mục đầy đủ kết quả thực nghiệm, biểu đồ & log minh chứng (`docs/evidence/`)
 
-### A. Big Data Streaming, Tải thực tế trên Docker & Giám sát chạy liên tục 12h
+### A. Big Data Streaming, Tải thực tế trên Docker & Giám sát thu thập liên tục khoảng 2 giờ
 - `docs/evidence/bigdata_live_docker_benchmark.{json,md}`: Kết quả kiểm thử tải **tích hợp thực tế** qua Docker (`Producer → Redpanda → Apache Flink 1.20.6 → SQLite WAL`) ở 5 mức `10, 100, 500, 1000, 3000 tx/s` × 3 lượt/mức trên topic cô lập (Output Flink đạt tới `2.506,9 tx/s`, `0` mất / `0` trùng / `0` lệch OHLCV).
 - `docs/evidence/bigdata_live_docker_fault_tolerance.{json,md}`: Kết quả **5/5 PASS** kiểm thử phục hồi trực tiếp trên container Docker (`docker stop/start redpanda-0`, `docker restart taskmanager` + 8 checkpoint, khử trùng 3× & watermark 5s sống).
 - `docs/evidence/bigdata_completeness_audit.{json,md}`: Bảng CPU/RAM từng container (`docker stats`) và xác minh chống nhiễm dữ liệu giả lập **`all_clean = True`** (`0` bản ghi giả lập trong `trades_raw.jsonl`, `PRAGMA integrity_check = 'ok'`, `0` topic `bench_*` tồn dư).
@@ -35,7 +35,7 @@ Tài liệu này hướng dẫn thành viên tiếp nhận mã nguồn, dữ li�
 - `docs/evidence/bigdata_latency_stages.json`: Phân rã độ trễ 6 chặng (đã có số đo live cả 6/6 chặng).
 - `docs/evidence/bigdata_benchmark_results.{json,md}` & `bigdata_fault_tolerance.{json,md}`: Kết quả mô phỏng thành phần cục bộ Python/SQLite (tách biệt hoàn toàn, không dùng thay thế cụm Docker).
 - `docs/evidence/nv12_data_and_streaming_audit.md` & `nv12_streaming_audit.json`: Kiểm toán toàn vẹn bảng SQLite và độ trễ thu thập Kraken WS thực tế (tách minh bạch mẫu lệch đồng hồ NTP âm).
-- `docs/evidence/continuous_streaming_log.jsonl`, `continuous_streaming_summary.{json,md}`, `continuous_streaming_report.{json,md}`, `continuous_streaming_telemetry.png`: Nhật ký mỗi phút, bảng thống kê và biểu đồ 3 tầng của phiên chạy streaming liên tục 12 giờ.
+- `docs/evidence/continuous_streaming_log.jsonl`, `continuous_streaming_summary.{json,md}`, `continuous_streaming_report.{json,md}`, `continuous_streaming_telemetry.png`: Nhật ký mỗi phút, bảng thống kê và biểu đồ 3 tầng của phiên thu thập liên tục khoảng 2 giờ (collector giá và tin; nến 1s/5s và điểm FinBERT trong SQLite không cập nhật liên tục trong phiên này).
 
 ### B. Phân tích Cảm xúc (Sentiment Analysis — 4 cấu hình & Bộ 121 bài gán nhãn kép)
 - `docs/evidence/audit_50_articles_discrepancy.{csv,md}` & `coin_tagging_audit.{csv,md}`: Giải trình tái lập 50/50 nguyên nhân chênh lệch `54%` vs `80%` (tác động `summary`) và kiểm toán 29/265 bài nhiễu tag-feed (`#44 NEAR`).
@@ -125,9 +125,6 @@ foreach ($t in @("tests/verify_contracts.py","tests/test_news_collector.py","tes
      ```powershell
      .venv\Scripts\python experiments/eval_121_after_annotation.py --stage evaluate
      ```
-2. **Giữ tiến trình giám sát streaming chạy đủ 12 giờ liên tục**:
-   - Tiến trình `.venv\Scripts\python -u experiments/continuous_streaming_monitor.py --target-hours 12 --interval-sec 60` đang tự ghi log mỗi phút và sẽ **tự động** gọi `experiments/summarize_continuous_streaming.py` khi chạm mốc 12 giờ để xuất bảng & biểu đồ hoàn chỉnh.
-   - Có thể kiểm tra tiến độ bất kỳ lúc nào bằng cách chạy `.venv\Scripts\python experiments/summarize_continuous_streaming.py`.
-3. **Kiểm tra trước khi commit/push lên GitHub**:
+2. **Kiểm tra trước khi commit/push lên GitHub**:
    - Đảm bảo `.gitignore` vẫn chặn `data/`, `models/`, `.venv/`, `.env`, `*.db*`.
    - Chỉ stage các file thuộc Phần III và xác nhận `git diff` không đụng tới Phần I & Phần II trước khi push.
