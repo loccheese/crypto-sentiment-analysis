@@ -1,26 +1,29 @@
-# Crypto Sentiment Analysis
+# Crypto Sentiment Analysis (Phần III)
 
-Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, kết hợp phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`), lưu trữ **SQLite (WAL)** và trực quan hóa trên **Streamlit + Plotly**.
+Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và trực quan hóa 4 Tab trên **Streamlit + Plotly**.
 
-## 1. Cài đặt
+## 1. Cài đặt môi trường tái lập (`.venv`)
 
 Yêu cầu Python 3.11+ (và Docker Desktop khi chạy chế độ Streaming Redpanda + Flink).
 
-```bash
+```powershell
 git clone https://github.com/loccheese/crypto-sentiment-analysis.git
 cd crypto-sentiment-analysis
-python -m pip install -r requirements.txt
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-## 2. Khởi chạy 1 lệnh (NV 11 — Tích hợp toàn hệ thống)
+*(Nếu môi trường máy đã có sẵn PyTorch CUDA, có thể dùng `python -m venv --system-site-packages .venv` rồi cài các gói còn thiếu.)*
 
-**Collector tin phải chạy liên tục**, kể cả khi tắt phần còn lại: RSS chỉ giữ 20–30 tin mới nhất, tắt vài giờ là mất tin. Bật nó một lần trong cửa sổ riêng và để đó (chỉ một cửa sổ, chạy hai cái sẽ ghi trùng tin):
+## 2. Khởi chạy nhanh trên Windows (NV 11 — Tích hợp toàn hệ thống)
+
+**Collector tin phải chạy liên tục** trong một cửa sổ riêng (tránh bật hai tiến trình trùng lặp):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/start_news.ps1
 ```
 
-Sau đó bật phần còn lại (script dưới không mở collector tin):
+Sau đó bật phần còn lại của hệ thống:
 
 ```powershell
 # Chế độ Full Streaming (Docker Redpanda + Flink + Price Collector + FinBERT + SQLite Writer + Dashboard):
@@ -29,13 +32,14 @@ powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1
 # Chế độ Offline nhanh (không cần bật Docker Desktop):
 powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1 -Offline
 ```
+
 *(Script tự động kiểm tra Flink REST API để tránh gửi trùng job `candles` đang `RUNNING`.)*
 
 ---
 
 ## 3. Chạy thủ công từng thành phần (Streaming: Redpanda + Flink)
 
-### Bước 1 — Khởi động Redpanda & Apache Flink
+### Bước 1 — Khởi động Redpanda & Apache Flink (yêu cầu Docker Desktop đang chạy)
 ```bash
 docker compose -f infra/docker-compose.yml up -d
 docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -f /opt/flink/jobs/candles.sql
@@ -44,46 +48,67 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 - Flink Web UI: http://localhost:8081
 
 ### Bước 2 — Thu thập dữ liệu giá & tin tức (ghi bền vững ra `data/*.jsonl`)
-```bash
-python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút, để chạy liên tục (--once để quét 1 lượt)
-python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
-python src/price_collector/backfill_ohlc.py   # tùy chọn: nạp thêm 720 nến 1m gần nhất từ Kraken REST (--news-windows để kéo khớp cửa sổ tin)
+```powershell
+.venv\Scripts\python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút (--once để quét 1 lượt)
+.venv\Scripts\python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
+.venv\Scripts\python src/price_collector/backfill_ohlc.py --news-windows   # nạp 720 nến 1m gần nhất + cửa sổ [-35m, +65m] quanh tin
 ```
 
 ### Bước 3 — Đẩy luồng vào Redpanda, chấm điểm FinBERT & ghi SQLite
-```bash
-python src/shipper/ship.py
-python src/sentiment/score.py                 # hoặc --from-file khi chạy offline
-python src/sqlite_writer/writer.py            # hoặc --from-files khi chạy offline
+```powershell
+.venv\Scripts\python src/shipper/ship.py
+.venv\Scripts\python src/sentiment/score.py                 # hoặc --from-file khi chạy offline
+.venv\Scripts\python src/sqlite_writer/writer.py            # hoặc --from-files khi chạy offline
 ```
 
-### Bước 4 — Mở Dashboard Streamlit (chỉ đọc SQLite, giờ Việt Nam UTC+7)
-```bash
-streamlit run src/dashboard/app.py
+### Bước 4 — Mở Dashboard Streamlit 4 Tab (chỉ đọc SQLite, giờ Việt Nam UTC+7)
+```powershell
+.venv\Scripts\python -m streamlit run src/dashboard/app.py
 ```
-- Dashboard UI: http://localhost:8501 (hỗ trợ 6 khung nến `1s/5s/1m/5m/15m/1h`, tầng điểm Sentiment tổng hợp theo thời gian và cảnh báo thông minh).
+- Dashboard UI: http://localhost:8501
+  - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 6 khung nến (`1s/5s/1m/5m/15m/1h`), biểu đồ 3 tầng Candlestick + Volume + Sentiment và cảnh báo tự động.
+  - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin, phân tích thiên hướng 6 nguồn báo RSS và đánh giá 4 mô hình Sentiment.
+  - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, đường dọc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
+  - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.
 
 ---
 
-## 4. Kiểm thử, Thực nghiệm & Xuất báo cáo (NV 12 – NV 15)
+## 4. Kiểm thử tự động, Thực nghiệm Khoa học & Xuất Báo cáo (NV 12 – NV 16)
 
-### Chạy bộ Unit & Contract Tests (8 bộ kiểm thử)
-```bash
-python tests/verify_contracts.py
-python tests/test_news_collector.py
-python tests/test_price_collector.py
-python tests/test_shipper.py
-python tests/test_sentiment.py
-python tests/test_sqlite_writer.py
-python tests/test_dashboard.py
-python tests/test_experiments.py
-python tests/test_flink_job.py      # tùy chọn: cần PyFlink 1.20 + Java
+### Chạy trọn bộ 9 kịch bản Kiểm thử Đơn vị, Hợp đồng & Hồi quy
+```powershell
+.venv\Scripts\python tests/verify_contracts.py
+.venv\Scripts\python tests/test_news_collector.py
+.venv\Scripts\python tests/test_price_collector.py
+.venv\Scripts\python tests/test_shipper.py
+.venv\Scripts\python tests/test_sentiment.py
+.venv\Scripts\python tests/test_sqlite_writer.py
+.venv\Scripts\python tests/test_alignment_regression.py   # hồi quy zero-look-ahead, straddling volume, AR_i, CAR
+.venv\Scripts\python tests/test_dashboard.py              # đọc chỉ đọc, 4 Tab & đối chiếu khớp 100% với price_impact.py
+.venv\Scripts\python tests/test_experiments.py            # NV 12, NV 13, NV 14, Forecast Control & Dual-Annotation Kappa
 ```
 
-### Xuất báo cáo kiểm thử, thực nghiệm & file Word Phần III
-```bash
-python experiments/streaming_health_audit.py   # NV 12 -> docs/evidence/nv12_data_and_streaming_audit.md
-python experiments/eval_sentiment.py           # NV 13 -> docs/evidence/nv13_finbert_evaluation.md + PNG
-python experiments/price_impact.py             # NV 14 -> docs/evidence/nv14_price_impact.md + PNG
-python experiments/build_report_part3.py       # NV 15 -> docs/Bao_cao_Phan_III.docx (chuẩn A4, TNR 13, 1.3 lines) + .md
+### Chạy các thực nghiệm Sentiment, Event Study & Big Data (tạo toàn bộ JSON/MD/PNG trong `docs/evidence/`)
+```powershell
+.venv\Scripts\python experiments/audit_sentiment_discrepancy.py   # đối chiếu chênh lệch 50 bài & kiểm toán tag-feed
+.venv\Scripts\python experiments/eval_sentiment.py                # NV 13: so sánh 4 cấu hình (VADER, FinBERT headline, FinBERT h+s, CryptoBERT)
+.venv\Scripts\python experiments/sentiment_stats_audit.py         # Wilson/Bootstrap 95% CI, McNemar exact, tác động summary & coverage
+.venv\Scripts\python experiments/prepare_annotation_kit.py        # tạo 2 phiếu gán nhãn mù 121 bài độc lập (docs/annotation/)
+.venv\Scripts\python experiments/eval_121_after_annotation.py --stage kappa     # tính Cohen's Kappa khi 2 thành viên điền xong
+.venv\Scripts\python experiments/eval_121_after_annotation.py --stage evaluate  # tự động đánh giá lại 4 mô hình sau hòa giải 121 bài
+.venv\Scripts\python experiments/price_impact.py                  # NV 14: Event Study RQ1-RQ5, CAR [-30m,+60m], Bootstrap, Holm, độ nhạy
+.venv\Scripts\python experiments/forecast_control.py              # đối chứng mô hình phân loại chia theo thời gian (LogReg A/B, RF)
+.venv\Scripts\python experiments/audit_financial_study.py         # kiểm toán mất mẫu, selection bias, max_lag 30/60/120/300s, CAR/Beta & rò rỉ
+.venv\Scripts\python experiments/streaming_health_audit.py        # NV 12: kiểm toán luồng thực tế & toàn vẹn SQLite
+.venv\Scripts\python -u experiments/benchmark_redpanda_flink.py   # kiểm thử tải TÍCH HỢP THỰC TẾ qua Docker Redpanda + Flink & 5/5 phục hồi container
+.venv\Scripts\python -u experiments/continuous_streaming_monitor.py --target-hours 12 --interval-sec 60  # giám sát streaming liên tục 12-24h
+.venv\Scripts\python experiments/benchmark_streaming.py           # kiểm thử thành phần cục bộ Python/SQLite (tách biệt)
+.venv\Scripts\python experiments/fault_tolerance_test.py          # 6/6 kiểm thử mô phỏng thành phần cục bộ (tách biệt)
+```
+*(Xem kiểm toán đối chiếu tổng thể tại `FINAL_AUDIT_PART3.md`.)*
+
+### Tái tạo báo cáo Word 100% động từ JSON thực nghiệm (NV 15 – NV 16)
+```powershell
+.venv\Scripts\python experiments/build_report_part3.py           # -> docs/Bao_cao_Phan_III.docx & docs/Bao_cao_Phan_III.md
+.venv\Scripts\python experiments/build_task_docs.py              # -> docs/outputs_nv8_nv16/NV08..NV16.docx
 ```

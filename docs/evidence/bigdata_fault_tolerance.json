@@ -1,0 +1,61 @@
+{
+  "generated_at_utc": "2026-12-22 03:22:48 UTC",
+  "total_scenarios": 6,
+  "passed_scenarios": 6,
+  "scenarios": [
+    {
+      "id": "FT1",
+      "scenario": "Tạm dừng & khởi động lại Broker (Backlog 1.500 bản ghi)",
+      "passed": true,
+      "recovery_ms": 38.31,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Offset byte giữ nguyên trong suốt thời gian broker tắt; khi bật lại gửi bù đủ 1.500/1.500 bản ghi (tổng 2.000/2.000 duy nhất)."
+    },
+    {
+      "id": "FT2",
+      "scenario": "Sập nguồn giữa lúc ghi dòng JSONL (dòng hỏng nửa chừng)",
+      "passed": true,
+      "recovery_ms": 27.88,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Bỏ qua an toàn dòng JSON hỏng và tiếp tục xử lý đầy đủ 2/2 bản ghi hợp lệ xung quanh."
+    },
+    {
+      "id": "FT3",
+      "scenario": "Phát lại giao dịch trùng lặp gấp 3 lần (9 dòng -> 3 giao dịch duy nhất)",
+      "passed": true,
+      "recovery_ms": 5.81,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Khử trùng 6/6 bản sao theo (symbol, trade_id); giữ nguyên trade_count=3 và volume=1.500000 BTC (0 sai lệch OHLCV)."
+    },
+    {
+      "id": "FT4",
+      "scenario": "Giao dịch đến muộn quanh ngưỡng Watermark 5 giây",
+      "passed": true,
+      "recovery_ms": 0.02,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Giao dịch trễ 3s được chấp nhận; 2 giao dịch trễ > 5s (5,001s và 8s) bị loại đúng quy tắc watermark `INTERVAL '5' SECOND`."
+    },
+    {
+      "id": "FT5",
+      "scenario": "Tin RSS trùng lặp qua nhiều feed & nhiều lượt quét liên tiếp",
+      "passed": true,
+      "recovery_ms": 9.86,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Lượt 1 gộp coin từ 2 feed thành 3 bản ghi duy nhất; lượt 2 thêm 0 bản ghi trùng."
+    },
+    {
+      "id": "FT6",
+      "scenario": "Khởi động lại SQLite Writer + phát lại bản trùng & bản cũ (`updated_at` cũ hơn)",
+      "passed": true,
+      "recovery_ms": 53.97,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Giữ đúng 1 bản ghi tin & 2 liên kết coin sau khởi động lại; bản cũ bị từ chối ghi đè."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "timestamp_utc": "2026-12-22T05:59:11Z",
+  "session_start_utc": "2026-12-22T03:59:29Z",
+  "target_hours": 12.0,
+  "elapsed_minutes": 119.71,
+  "elapsed_hours": 1.995,
+  "trades_total_unique": 27824,
+  "trades_duplicate": 0,
+  "trades_malformed_lines": 0,
+  "trades_by_coin": {
+    "BTC": 16566,
+    "ETH": 5511,
+    "SOL": 2653,
+    "XRP": 2246,
+    "HYPE": 848
+  },
+  "candles_sqlite": {
+    "1s": 2290,
+    "5s": 1546,
+    "1m": 49768
+  },
+  "news_jsonl_unique": 279,
+  "news_jsonl_duplicate": 0,
+  "news_sqlite_scored": 265,
+  "news_by_source": {
+    "bitcoinist": 27,
+    "coindesk": 19,
+    "cointelegraph": 160,
+    "decrypt": 23,
+    "newsbtc": 35,
+    "theblock": 15
+  },
+  "latency_nonneg_samples": 22350,
+  "latency_neg_ntp_skew_samples": 5474,
+  "latency_p50_ms": 186.16,
+  "latency_p95_ms": 531.01,
+  "latency_p99_ms": 855.19,
+  "latency_raw_signed_p50_ms": 137.31,
+  "host_cpu_pct": 89.7,
+  "host_ram_used_mb": 7366.1,
+  "host_ram_pct": 99.3,
+  "price_collector_reconnects": 0,
+  "price_collector_recovery_s": [],
+  "news_collector_errors": 0,
+  "price_collector_alive": false,
+  "news_collector_alive": false
+}

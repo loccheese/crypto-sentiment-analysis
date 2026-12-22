@@ -1,11 +1,19 @@
-"""Streamlit + Plotly dashboard reading SQLite in read-only mode (Live Monitor + Cross-Coin Sentiment Lab).
+"""4-Tab Streamlit + Plotly Dashboard reading SQLite in strict read-only mode (Antigravity_Phan_III.md Section 6).
 
-Run from the repo root:
-    streamlit run src/dashboard/app.py
+Tabs:
+  1. Market Overview    — 5-coin overview table, quick coin switcher, 6 candle timeframes, 3-tier chart & alerts
+  2. News & Sentiment   — Cross-coin Weighted Index, 6-source bias, 4-model benchmark summary & filterable news feed
+  3. Event Study        — Single-article [-30m, +60m] inspector (t0 + matched closed candles) & aggregate CAR / scatter
+  4. System Monitoring  — DB row counts, 6-stage latency telemetry, load benchmark & fault-tolerance verification
+
+Run from repo root:
+    .venv\\Scripts\\python -m streamlit run src/dashboard/app.py
 """
 from datetime import datetime
 from pathlib import Path
 import sys
+import time
+import pandas as pd
 from scipy.stats import spearmanr
 import streamlit as st
 
@@ -16,7 +24,7 @@ if str(THIS_DIR) not in sys.path:
 import queries as q
 
 st.set_page_config(
-    page_title="Crypto Sentiment & Real-Time Candles",
+    page_title="Crypto Big Data & Sentiment Analytics (Part III)",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -45,11 +53,11 @@ LABEL_FILTER_MAP = {
     "🔴 Chỉ tin Tiêu cực": "negative",
 }
 
-st.title("📈 Crypto Real-Time Price & News Sentiment Dashboard")
-st.caption("Nguồn giá: Kraken + Redpanda + Apache Flink · Nguồn tin: Crypto RSS + FinBERT (`ProsusAI/finbert`) · Múi giờ hiển thị: **Việt Nam (UTC+7)**")
+st.title("📈 Crypto Big Data, Sentiment & Event Study Dashboard")
+st.caption("Kraken WS/REST + Redpanda + Apache Flink (`1s/5s/1m`) + FinBERT (`headline+summary`) + SQLite WAL · Hiển thị giờ **Việt Nam (UTC+7)**")
 
 with st.sidebar:
-    st.header("⚙️ Bộ lọc Giám sát")
+    st.header("⚙️ Bộ lọc Toàn cục")
     selected_tf = st.selectbox(
         "Khung thời gian nến",
         options=["1m", "5m", "15m", "1h", "5s", "1s"],
@@ -65,50 +73,63 @@ with st.sidebar:
         format_func=lambda m: f"{m} phút" if m < 60 else (f"{m // 60} giờ" if m < 1440 else "1 ngày"),
         index=1,
     )
-    st.subheader("🔎 Bộ lọc độ tin cậy FinBERT")
-    min_conf_pct = st.slider("Ngưỡng độ tin cậy tối thiểu (%)", min_value=0, max_value=90, value=0, step=5)
+    st.subheader("🔎 Bộ lọc Chất lượng Tin tức")
+    text_verified_only = st.checkbox("Chỉ giữ tin nhắc trực tiếp tên/ticker coin (loại tag-hint)", value=True)
+    min_conf_pct = st.slider("Ngưỡng độ tin cậy FinBERT tối thiểu (%)", min_value=0, max_value=90, value=0, step=5)
     min_conf = min_conf_pct / 100.0
     label_filter_vi = st.selectbox("Lọc theo sắc thái tin", list(LABEL_FILTER_MAP.keys()), index=0)
     label_filter = LABEL_FILTER_MAP[label_filter_vi]
 
-    refresh_sec = st.select_slider("Chu kỳ tự làm mới (giây)", options=[5, 10, 15, 30, 60], value=10)
+    refresh_sec = st.select_slider("Chu kỳ tự làm mới giao diện (giây)", options=[5, 10, 15, 30, 60], value=10)
     st.divider()
-    st.caption(f"SQLite DB (Read-Only):\n`{q.DEFAULT_DB}`")
+    st.caption(f"SQLite Read-Only (`mode=ro`):\n`{q.DEFAULT_DB}`")
 
 
-tab_live, tab_analytics = st.tabs([
-    "📈 Giám sát Giá & Tin tức (Live)",
-    "📊 Phân tích Sentiment Đa Coin & Tác động Giá",
+tab_market, tab_news, tab_event, tab_sys = st.tabs([
+    "📈 Market Overview",
+    "📰 News & Sentiment",
+    "🔬 Event Study",
+    "⚙️ System Monitoring",
 ])
 
 
+# ========================== TAB 1: MARKET OVERVIEW ==========================
 @st.fragment(run_every=refresh_sec)
-def render_live_panel(symbol: str, timeframe: str, lookback_min: int, bucket_min: int, lbl_flt: str, min_c: float):
+def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucket_min: int, lbl_flt: str, min_c: float, tv_only: bool):
     now_vn = datetime.now(q.VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)")
     conn = q.open_readonly_db()
     if conn is None:
-        st.warning(
-            f"Chưa tìm thấy cơ sở dữ liệu `{q.DEFAULT_DB}`. "
-            "Hãy chạy `sqlite_writer` (ví dụ `python src/sqlite_writer/writer.py` hoặc `--from-files`) để khởi tạo dữ liệu."
-        )
+        st.warning(f"Chưa tìm thấy `{q.DEFAULT_DB}`. Hãy chạy `sqlite_writer` hoặc `backfill_ohlc.py`.")
         return
 
     try:
+        overview_df = q.fetch_market_overview_table(conn, timeframe=timeframe, lookback_minutes=lookback_min)
         candles_df = q.fetch_candles(conn, symbol, timeframe=timeframe, lookback_minutes=lookback_min)
         raw_news_df = q.fetch_news(conn, symbol, lookback_minutes=lookback_min)
         freshness = q.fetch_db_freshness(conn, symbol, timeframe=timeframe)
     finally:
         conn.close()
 
-    news_df = q.filter_news_df(raw_news_df, label_filter=lbl_flt, min_confidence=min_c)
+    news_df = q.filter_news_df(raw_news_df, label_filter=lbl_flt, min_confidence=min_c, text_verified_only=tv_only)
     sent_summary = q.summarize_sentiment(news_df)
-    alerts = q.detect_alerts(candles_df, raw_news_df, freshness, symbol, timeframe=timeframe)
+    alerts = q.detect_alerts(candles_df, news_df, freshness, symbol, timeframe=timeframe)
 
     st.info(
-        f"🕒 **Làm mới giao diện**: `{now_vn}`  |  "
+        f"🕒 **Làm mới UI (mỗi {refresh_sec}s)**: `{now_vn}`  |  "
         f"**Nến `{timeframe}` mới nhất ({symbol})**: `{q.format_vn_time(freshness['latest_candle_utc'])}`  |  "
         f"**Tin chấm điểm gần nhất ({symbol})**: `{q.format_vn_time(freshness['latest_scored_utc'])}`"
     )
+
+    with st.expander("📋 Bảng tổng quan nhanh cả 5 đồng coin (BTC, ETH, SOL, XRP, HYPE)", expanded=True):
+        st.dataframe(
+            overview_df.rename(columns={
+                "symbol": "Coin", "latest_close": "Giá gần nhất (USD)", "pct_change": "Biến động (%)",
+                "volume": "Tổng khối lượng", "trade_count": "Số giao dịch", "candle_count": f"Số nến ({timeframe})",
+                "latest_vn": "Nến mới nhất (UTC+7)", "status": "Trạng thái",
+            }),
+            use_container_width=True,
+            hide_index=True,
+        )
 
     for alert in alerts:
         if alert["level"] == "error":
@@ -118,166 +139,353 @@ def render_live_panel(symbol: str, timeframe: str, lookback_min: int, bucket_min
         else:
             st.success(f"🔔 {alert['message']}")
 
-    col1, col2, col3, col4 = st.columns(4)
+    c1, c2, c3, c4 = st.columns(4)
     if not candles_df.empty:
         latest_close = candles_df["close"].iloc[-1]
         first_open = candles_df["open"].iloc[0]
-        pct_change = ((latest_close - first_open) / first_open * 100.0) if first_open else 0.0
-        total_vol = candles_df["volume"].sum()
-        total_trades = int(candles_df["trade_count"].sum())
-        col1.metric(f"Giá {symbol}/USD mới nhất", f"${latest_close:,.4f}", f"{pct_change:+.2f}%")
-        col2.metric(f"Khối lượng ({len(candles_df)} nến {timeframe})", f"{total_vol:,.4f} {symbol}", f"{total_trades:,} giao dịch")
+        pct = ((latest_close - first_open) / first_open * 100.0) if first_open else 0.0
+        c1.metric(f"Giá {symbol}/USD mới nhất", f"${latest_close:,.4f}", f"{pct:+.2f}%")
+        c2.metric(f"Khối lượng ({len(candles_df)} nến {timeframe})", f"{candles_df['volume'].sum():,.4f} {symbol}", f"{int(candles_df['trade_count'].sum()):,} lệnh")
     else:
-        col1.metric(f"Giá {symbol}/USD mới nhất", "Thiếu dữ liệu", None)
-        col2.metric(f"Khối lượng ({timeframe})", "Thiếu dữ liệu", None)
+        c1.metric(f"Giá {symbol}/USD mới nhất", "Thiếu dữ liệu", None)
+        c2.metric(f"Khối lượng ({timeframe})", "Thiếu dữ liệu", None)
 
     if sent_summary["has_data"]:
-        c = sent_summary["counts"]
-        col3.metric(
-            "Tổng quan Sentiment",
-            sent_summary["status_text"],
-            f"Weighted Index: {sent_summary['weighted_index']:+.3f}",
-        )
-        col4.metric("Phân bố nhãn tin", f"+{c['positive']} / ={c['neutral']} / -{c['negative']}", "Tích cực / Trung lập / Tiêu cực")
+        cnt = sent_summary["counts"]
+        c3.metric("Tổng quan Sentiment", sent_summary["status_text"], f"Weighted Index: {sent_summary['weighted_index']:+.3f}")
+        c4.metric("Phân bố nhãn tin", f"+{cnt['positive']} / ={cnt['neutral']} / -{cnt['negative']}", "Tích cực / Trung lập / Tiêu cực")
     else:
-        col3.metric("Tổng quan Sentiment", "Thiếu dữ liệu", None)
-        col4.metric("Số tin khớp bộ lọc", "0 tin", "Không gán trung lập")
+        c3.metric("Tổng quan Sentiment", "Thiếu dữ liệu", None)
+        c4.metric("Số tin khớp bộ lọc", "0 tin", "Không gán trung lập")
 
     if candles_df.empty and news_df.empty:
         st.warning(f"Chưa có dữ liệu nến `{timeframe}` và tin tức cho **{symbol}** trong khoảng **{lookback_label}**.")
     else:
-        fig = q.build_price_volume_figure(
-            candles_df, news_df, symbol, timeframe=timeframe, sentiment_bucket_min=bucket_min
+        st.plotly_chart(
+            q.build_price_volume_figure(candles_df, news_df, symbol, timeframe=timeframe, sentiment_bucket_min=bucket_min),
+            use_container_width=True,
         )
-        st.plotly_chart(fig, use_container_width=True)
-
-    st.subheader(f"📰 Tin tức & Điểm cảm xúc FinBERT cho {symbol} ({len(news_df)} bài)")
-    if news_df.empty:
-        st.info("Chưa có tin khớp bộ lọc trong khoảng đã chọn — **thiếu dữ liệu** (hệ thống giữ nguyên trạng thái thiếu dữ liệu, không tự gán nhãn trung lập).")
-    else:
-        for _, row in news_df.iterrows():
-            badge_text, bg_color, fg_color = BADGE_STYLE.get(row["label"], ("?", "#eee", "#000"))
-            pub_vn = row["published_vn"].strftime("%Y-%m-%d %H:%M:%S (UTC+7)") if row["published_vn"] else row["published_at"]
-            with st.container(border=True):
-                left, right = st.columns([4, 1])
-                with left:
-                    st.markdown(f"**[{row['headline']}]({row['url']})**")
-                    if row["summary"]:
-                        st.caption(row["summary"][:280] + ("…" if len(str(row["summary"])) > 280 else ""))
-                    st.caption(
-                        f"Nguồn: `{row['source']}` · Đăng lúc: `{pub_vn}` · Coin liên quan: `{row['all_symbols']}` · Model: `{row['model_id']}`"
-                    )
-                with right:
-                    st.markdown(
-                        f"<div style='background:{bg_color};color:{fg_color};padding:6px 10px;border-radius:6px;"
-                        f"font-weight:700;text-align:center;margin-bottom:6px;'>{badge_text}</div>",
-                        unsafe_allow_html=True,
-                    )
-                    st.caption(
-                        f"Độ tin cậy: **{row['confidence']:.1%}**\n\n"
-                        f"`+` {row['p_positive']:.2f} · `=` {row['p_neutral']:.2f} · `-` {row['p_negative']:.2f}"
-                    )
 
 
-def render_analytics_panel(min_c: float):
+with tab_market:
+    selected_coin = st.segmented_control("Chọn đồng coin chi tiết", options=q.COINS, default="BTC", selection_mode="single") or "BTC"
+    render_market_overview(selected_coin, selected_tf, lookback_minutes, sent_bucket_min, label_filter, min_conf, text_verified_only)
+
+
+# ========================== TAB 2: NEWS & SENTIMENT ==========================
+with tab_news:
     conn = q.open_readonly_db()
     if conn is None:
-        st.warning(f"Chưa tìm thấy cơ sở dữ liệu `{q.DEFAULT_DB}`.")
-        return
+        st.warning(f"Chưa tìm thấy `{q.DEFAULT_DB}`.")
+    else:
+        col_f1, col_f2 = st.columns([2, 1])
+        with col_f1:
+            news_coin = st.segmented_control("Lọc tin theo coin", options=["TẤT CẢ"] + q.COINS, default="BTC", selection_mode="single") or "BTC"
+        with col_f2:
+            news_win_lbl = st.selectbox("Cửa sổ phân tích tin tức", ["24 giờ gần nhất", "7 ngày gần nhất", "Toàn bộ dữ liệu (30 ngày)"], index=2)
+        news_win_min = LOOKBACK_OPTIONS[news_win_lbl]
 
-    c_opt1, c_opt2 = st.columns([2, 1])
-    with c_opt1:
-        ana_window_lbl = st.selectbox(
-            "Khoảng thời gian phân tích tổng hợp",
-            ["24 giờ gần nhất", "7 ngày gần nhất", "Toàn bộ dữ liệu (30 ngày)"],
-            index=2,
+        try:
+            cross_df = q.fetch_cross_coin_sentiment(conn, lookback_minutes=news_win_min, min_confidence=min_conf, text_verified_only=text_verified_only)
+            source_df = q.fetch_source_sentiment(conn, lookback_minutes=news_win_min, min_confidence=min_conf)
+            if news_coin == "TẤT CẢ":
+                dfs = [q.fetch_news(conn, c, lookback_minutes=news_win_min, limit=60) for c in q.COINS]
+                feed_df = pd.concat([d for d in dfs if not d.empty], ignore_index=True).drop_duplicates(subset=["news_key"]).sort_values("published_at", ascending=False) if any(not d.empty for d in dfs) else pd.DataFrame()
+            else:
+                feed_df = q.fetch_news(conn, news_coin, lookback_minutes=news_win_min, limit=150)
+        finally:
+            conn.close()
+
+        feed_df = q.filter_news_df(feed_df, label_filter=label_filter, min_confidence=min_conf, text_verified_only=(text_verified_only and news_coin != "TẤT CẢ"))
+
+        st.subheader("1. So sánh Sentiment ngang 5 đồng coin (Chỉ số trọng số độ tin cậy)")
+        st.plotly_chart(q.build_cross_coin_figure(cross_df), use_container_width=True)
+        st.dataframe(
+            cross_df.rename(columns={
+                "symbol": "Coin", "total": "Tổng tin", "positive": "Tích cực", "neutral": "Trung lập",
+                "negative": "Tiêu cực", "net_score": "Net Score TB", "weighted_index": "Weighted Index",
+                "avg_confidence": "Độ tin cậy TB", "status": "Trạng thái cảm xúc",
+            }),
+            use_container_width=True, hide_index=True,
         )
-    with c_opt2:
-        horizon_min = st.radio("Khung đo phản ứng giá sau tin", [5, 15, 30], format_func=lambda m: f"+{m} phút", index=1, horizontal=True)
 
-    ana_min = LOOKBACK_OPTIONS[ana_window_lbl]
+        col_src, col_bench = st.columns([3, 2])
+        with col_src:
+            st.subheader("2. Sắc thái theo 6 nguồn báo chí RSS")
+            if source_df.empty:
+                st.info("Chưa có dữ liệu nguồn báo chí khớp bộ lọc.")
+            else:
+                st.plotly_chart(q.build_source_bias_figure(source_df), use_container_width=True)
+        with col_bench:
+            st.subheader("3. Đối chứng 4 mô hình Sentiment (NV 13)")
+            nv13 = q.load_json_evidence("nv13_sentiment_benchmark.json")
+            if nv13 and nv13.get("models"):
+                bdf = pd.DataFrame([
+                    {
+                        "Mô hình": m["name"],
+                        "Accuracy": f"{m['accuracy']:.1%}",
+                        "Macro-F1": f"{m['macro_f1']:.3f}",
+                        "Tốc độ": f"{m['latency_mean_ms']:.1f} ms/bài",
+                    }
+                    for m in nv13["models"]
+                ])
+                st.dataframe(bdf, use_container_width=True, hide_index=True)
+                st.caption(f"Đánh giá có kiểm soát trên {nv13['total_articles']} bài báo RSS thật ({nv13['articles_with_summary']} bài có tóm tắt gốc).")
+                nv13_st = q.load_json_evidence("nv13_sentiment_stats_audit.json")
+                if nv13_st and nv13_st.get("mcnemar_paired_tests"):
+                    mc_df = pd.DataFrame([
+                        {
+                            "So sánh với FinBERT (h+s)": m["model_b"],
+                            "b / c": f"{m['a_correct_b_wrong']} / {m['a_wrong_b_correct']}",
+                            "p McNemar": f"{m['p_exact']:.5f}",
+                            "Ý nghĩa 5%": "Có" if m["significant_5pct"] else "Chưa",
+                        }
+                        for m in nv13_st["mcnemar_paired_tests"]
+                    ])
+                    st.dataframe(mc_df, use_container_width=True, hide_index=True)
+            else:
+                st.info("Chưa chạy `experiments/eval_sentiment.py`.")
+
+        st.subheader(f"4. Danh sách tin tức ({news_coin} — {len(feed_df)} bài khớp bộ lọc)")
+        if feed_df.empty:
+            st.info("Chưa có tin khớp bộ lọc trong khoảng thời gian đã chọn — **thiếu dữ liệu** (không gán trung lập).")
+        else:
+            for _, row in feed_df.head(40).iterrows():
+                badge_text, bg_color, fg_color = BADGE_STYLE.get(row["label"], ("?", "#eee", "#000"))
+                pub_vn = row["published_vn"].strftime("%Y-%m-%d %H:%M:%S (UTC+7)") if row["published_vn"] else row["published_at"]
+                with st.container(border=True):
+                    left, right = st.columns([4, 1])
+                    with left:
+                        st.markdown(f"**[{row['headline']}]({row['url']})**")
+                        if row["summary"]:
+                            st.caption(str(row["summary"])[:280] + ("…" if len(str(row["summary"])) > 280 else ""))
+                        st.caption(f"Nguồn: `{row['source']}` · Đăng lúc: `{pub_vn}` · Coin: `{row['all_symbols']}` · Model: `{row['model_id']}`")
+                    with right:
+                        st.markdown(
+                            f"<div style='background:{bg_color};color:{fg_color};padding:6px 10px;border-radius:6px;font-weight:700;text-align:center;margin-bottom:6px;'>{badge_text}</div>",
+                            unsafe_allow_html=True,
+                        )
+                        st.caption(f"Độ tin cậy: **{row['confidence']:.1%}**\n\n`+` {row['p_positive']:.2f} · `=` {row['p_neutral']:.2f} · `-` {row['p_negative']:.2f}")
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_event_study_df(db_mtime: float, min_conf_val: float, text_verified_val: bool):
+    conn = q.open_readonly_db()
+    if conn is None:
+        return pd.DataFrame()
     try:
-        cross_df = q.fetch_cross_coin_sentiment(conn, lookback_minutes=ana_min, min_confidence=min_c)
-        source_df = q.fetch_source_sentiment(conn, lookback_minutes=ana_min, min_confidence=min_c)
-        events_df = q.fetch_event_study_df(conn, lookback_minutes=ana_min, min_confidence=min_c)
+        return q.fetch_event_study_df(
+            conn,
+            lookback_minutes=525600,
+            min_confidence=min_conf_val,
+            text_verified_only=text_verified_val,
+        )
     finally:
         conn.close()
 
-    st.subheader("1. So sánh Sentiment ngang giữa cả 5 đồng coin (BTC, ETH, SOL, XRP, HYPE)")
-    st.plotly_chart(q.build_cross_coin_figure(cross_df), use_container_width=True)
-    st.dataframe(
-        cross_df.rename(columns={
-            "symbol": "Coin", "total": "Tổng tin", "positive": "Tích cực", "neutral": "Trung lập",
-            "negative": "Tiêu cực", "net_score": "Net Score TB", "weighted_index": "Weighted Index",
-            "avg_confidence": "Độ tin cậy TB", "status": "Trạng thái cảm xúc",
-        }),
-        use_container_width=True,
-        hide_index=True,
-    )
 
-    st.subheader("2. Phân tích sắc thái cảm xúc theo từng nguồn báo chí RSS")
-    if source_df.empty:
-        st.info("Chưa có dữ liệu nguồn báo chí khớp ngưỡng lọc.")
-    else:
-        st.plotly_chart(q.build_source_bias_figure(source_df), use_container_width=True)
-
-    st.subheader(f"3. Nghiên cứu sự kiện (Event Study): Điểm Sentiment FinBERT vs Biến động giá +{horizon_min} phút")
+# ========================== TAB 3: EVENT STUDY ==========================
+with tab_event:
     st.caption(
-        "Lưu ý phương pháp luận: Biểu đồ chỉ phản ánh **mối liên hệ thống kê quan sát được** trên dữ liệu thực tế, "
-        "**không kết luận quan hệ nhân quả** và không dùng làm khuyến nghị mua/bán."
+        "Dùng chung 100% hàm ghép giá zero-look-ahead (`src/analytics/alignment.py`: chỉ chọn nến 1 phút đã đóng `candle_end <= published_at + h`, loại nến vắt qua `t₀` khỏi Volume Ratio ±15m). "
+        "Chỉ trình bày mối liên hệ thống kê quan sát được, **không suy diễn nhân quả**."
     )
-    ret_col = f"ret_{horizon_min}m_pct"
-    if events_df.empty or ret_col not in events_df.columns or events_df[ret_col].dropna().empty:
-        st.info("Chưa có cặp sự kiện tin tức – nến giá nào khớp trong khoảng thời gian và ngưỡng độ tin cậy đã chọn.")
+    if not q.DEFAULT_DB.exists():
+        st.warning(f"Chưa tìm thấy `{q.DEFAULT_DB}`.")
     else:
-        valid = events_df.dropna(subset=[ret_col]).copy()
-        valid["abs_ret"] = valid[ret_col].abs()
-        emo = valid[valid["label"].isin(["positive", "negative"])]
-        neu = valid[valid["label"] == "neutral"]
+        db_mtime = q.DEFAULT_DB.stat().st_mtime
+        events_df = _cached_event_study_df(db_mtime, float(min_conf), bool(text_verified_only))
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Số sự kiện khớp giá (N)", f"{len(valid)} cặp tin–coin")
-        if len(valid) >= 4 and valid["net_sentiment"].nunique() > 1 and valid[ret_col].nunique() > 1:
-            rho, pval = spearmanr(valid["net_sentiment"], valid[ret_col])
-            m2.metric(f"Tương quan Spearman (+{horizon_min}m)", f"{rho:+.4f}", f"p-value = {pval:.4f}")
+        st.subheader("1. Soi chi tiết từng sự kiện tin tức (`-30 phút` đến `+60 phút` quanh $t_0$)")
+        if events_df.empty:
+            st.info("Chưa có sự kiện tin tức nào khớp nến gốc `P₀` theo quy tắc zero-look-ahead.")
         else:
-            m2.metric(f"Tương quan Spearman (+{horizon_min}m)", "Chưa đủ mẫu", None)
-        m3.metric(
-            "Biên độ |Return| tin Cảm xúc",
-            f"{emo['abs_ret'].mean():.3f}%" if not emo.empty else "—",
-            f"N = {len(emo)} tin (+ / -)",
-        )
-        m4.metric(
-            "Biên độ |Return| tin Trung lập",
-            f"{neu['abs_ret'].mean():.3f}%" if not neu.empty else "—",
-            f"N = {len(neu)} tin (=)",
-        )
+            ev_coin_filter = st.selectbox("Lọc danh sách sự kiện theo Coin", ["TẤT CẢ"] + q.COINS, index=0)
+            sub_ev = events_df if ev_coin_filter == "TẤT CẢ" else events_df[events_df["symbol"] == ev_coin_filter]
+            if sub_ev.empty:
+                st.info(f"Chưa có sự kiện khớp giá cho `{ev_coin_filter}`.")
+            else:
+                labels_list = [
+                    f"[{r['symbol']}] {r['published_vn']} | {r['label'].upper()} ({r['confidence']:.0%}) | {r['headline'][:75]}"
+                    for _, r in sub_ev.iterrows()
+                ]
+                pick_idx = st.selectbox("Chọn một bài báo để xem diễn biến giá & khối lượng trước/sau tin", range(len(labels_list)), format_func=lambda i: labels_list[i])
+                chosen = sub_ev.iloc[pick_idx]
 
-        st.plotly_chart(q.build_event_scatter_figure(valid, horizon_min=horizon_min), use_container_width=True)
+                conn2 = q.open_readonly_db()
+                try:
+                    ev_candles, ev_aligned = q.fetch_single_event_window(conn2, chosen["symbol"], chosen["published_at"], pre_minutes=30, post_minutes=60)
+                finally:
+                    conn2.close()
 
-        top_movers = valid.sort_values("abs_ret", ascending=False).head(10)[
-            ["symbol", "published_vn", "source", "label", "confidence", "net_sentiment", ret_col, "headline"]
-        ]
-        st.markdown(f"**Top 10 sự kiện tin tức đi kèm biến động giá mạnh nhất sau `+{horizon_min} phút`:**")
+                k1, k2, k3, k4, k5 = st.columns(5)
+                k1.metric("Giá gốc P₀ (đóng <= t₀)", f"${ev_aligned['p0']:,.4f}" if ev_aligned.get("p0") else "Thiếu", f"Trễ {ev_aligned.get('p0_lag_sec')}s")
+                for col_k, h in [(k2, 5), (k3, 15), (k4, 30)]:
+                    rv = ev_aligned.get(f"ret_{h}m_pct")
+                    av = ev_aligned.get(f"ar_{h}m_pct")
+                    col_k.metric(f"Lợi suất +{h}m", f"{rv:+.3f}%" if rv is not None else "Thiếu", f"AR vs BTC: {av:+.3f}%" if av is not None else None)
+                vr_v = ev_aligned.get("vol_ratio_15m")
+                k5.metric("Volume Ratio (±15m)", f"{vr_v:.2f}×" if vr_v is not None else "Thiếu", ev_aligned.get("vol_drop_reason") or f"{ev_aligned.get('vol_pre_bars')}/{ev_aligned.get('vol_post_bars')} nến")
+
+                st.plotly_chart(q.build_single_event_figure(ev_candles, chosen, ev_aligned), use_container_width=True)
+
+                diag_rows = [{
+                    "Mốc": "Gốc P₀ (t₀)", "Mốc đích (UTC)": ev_aligned.get("t0_utc"),
+                    "Nến thực chọn (bắt đầu -> đóng)": f"{ev_aligned.get('p0_candle_start')} -> {ev_aligned.get('p0_candle_end')}",
+                    "Độ trễ (s)": ev_aligned.get("p0_lag_sec"), "Giá đóng (USD)": ev_aligned.get("p0"),
+                    "Lợi suất R(h)": "0.0000%", "Lợi suất vượt BTC": "0.0000%" if chosen["symbol"] != "BTC" else "—",
+                    "Lý do loại": ev_aligned.get("p0_drop_reason") or "Hợp lệ",
+                }]
+                for h in (5, 15, 30, 60):
+                    rv = ev_aligned.get(f"ret_{h}m_pct")
+                    av = ev_aligned.get(f"ar_{h}m_pct")
+                    diag_rows.append({
+                        "Mốc": f"+{h} phút",
+                        "Mốc đích (UTC)": ev_aligned.get(f"target_{h}m_utc"),
+                        "Nến thực chọn (bắt đầu -> đóng)": f"{ev_aligned.get(f'p_{h}m_candle_start')} -> {ev_aligned.get(f'p_{h}m_candle_end')}",
+                        "Độ trễ (s)": ev_aligned.get(f"p_{h}m_lag_sec"),
+                        "Giá đóng (USD)": ev_aligned.get(f"p_{h}m"),
+                        "Lợi suất R(h)": f"{rv:+.4f}%" if rv is not None else "—",
+                        "Lợi suất vượt BTC": f"{av:+.4f}%" if av is not None else "—",
+                        "Lý do loại": ev_aligned.get(f"drop_{h}m_reason") or "Hợp lệ",
+                    })
+                st.dataframe(pd.DataFrame(diag_rows), use_container_width=True, hide_index=True)
+
+        st.divider()
+        st.subheader("2. Tổng hợp Event Study toàn mẫu (RQ1–RQ5 & Đường CAR [-30m, +60m])")
+        c_h1, c_h2 = st.columns([1, 1])
+        with c_h1:
+            horizon_min = st.radio("Mốc lợi suất trên biểu đồ phân tán", [5, 15, 30, 60], format_func=lambda m: f"+{m} phút", index=1, horizontal=True)
+        with c_h2:
+            use_ar = st.checkbox("Hiển thị Lợi suất vượt BTC (AR_i = R_coin − R_BTC cho Altcoin)", value=False)
+
+        col_target = f"ar_{horizon_min}m_pct" if use_ar else f"ret_{horizon_min}m_pct"
+        if not events_df.empty and col_target in events_df.columns and not events_df[col_target].dropna().empty:
+            valid = events_df.dropna(subset=[col_target]).copy()
+            art_valid = valid.groupby("news_key", as_index=False).agg(net_sentiment=("net_sentiment", "first"), val=(col_target, "mean"))
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Số cặp khớp / Số bài duy nhất", f"{len(valid)} cặp", f"{len(art_valid)} bài báo duy nhất")
+            if len(art_valid) >= 4 and art_valid["net_sentiment"].nunique() > 1 and art_valid["val"].nunique() > 1:
+                rho, pval = spearmanr(art_valid["net_sentiment"], art_valid["val"])
+                m2.metric(f"Spearman cấp bài báo (+{horizon_min}m)", f"{rho:+.4f}", f"p = {pval:.4f}")
+            else:
+                m2.metric("Spearman cấp bài báo", "Chưa đủ mẫu", None)
+            m3.metric("Trung bình |Giá trị|", f"{valid[col_target].abs().mean():.4f}%", f"Trung vị: {valid[col_target].median():+.4f}%")
+            st.plotly_chart(q.build_event_scatter_figure(valid, horizon_min=horizon_min, use_ar=use_ar), use_container_width=True)
+
+        car_png = q.EVIDENCE_DIR / "event_study_car_curve.png"
+        if car_png.exists():
+            st.image(str(car_png), caption="Đường lợi suất tích lũy thô và CAR vượt BTC trung bình từ -30 phút đến +60 phút quanh t₀", use_container_width=True)
+
+
+# ========================== TAB 4: SYSTEM MONITORING ==========================
+@st.fragment(run_every=refresh_sec)
+def render_system_monitoring():
+    t_q0 = time.perf_counter()
+    conn = q.open_readonly_db()
+    try:
+        snap = q.fetch_system_monitoring_snapshot(conn)
+    finally:
+        if conn is not None:
+            conn.close()
+    live_query_ms = (time.perf_counter() - t_q0) * 1000.0
+
+    st.info(
+        f"⚙️ **Đo trực tiếp lúc**: `{datetime.now(q.VN_TZ).strftime('%Y-%m-%d %H:%M:%S (UTC+7)')}`  |  "
+        f"**Thời gian truy vấn SQLite vừa đo**: `{live_query_ms:.2f} ms`  |  "
+        f"**Lưu ý**: Độ phân giải nến nhỏ nhất là **`1 giây`** (Flink), còn chu kỳ tự làm mới giao diện Streamlit là **`{refresh_sec} giây`**."
+    )
+
+    s1, s2, s3, s4, s5 = st.columns(5)
+    tc = snap["table_counts"]
+    s1.metric("SQLite `data/app.db`", f"{snap['db_size_mb']} MB", f"{tc.get('candles', 0):,} nến 1m")
+    s2.metric("Nến siêu ngắn (Flink)", f"{tc.get('candles_1s', 0):,} (1s)", f"{tc.get('candles_5s', 0):,} (5s)")
+    s3.metric("Tin tức FinBERT", f"{tc.get('news', 0):,} bài", f"{tc.get('news_symbols', 0):,} liên kết coin")
+    s4.metric("Docker Redpanda / Flink", "ONLINE" if snap["redpanda_online"] else "OFFLINE", "Flink: ON" if snap["flink_online"] else "Flink: OFF")
+    s5.metric("Bản ghi lỗi (DLQ)", f"{sum(snap['dlq_counts'].values())} dòng", f"sent={snap['dlq_counts'].get('sentiment_dlq.jsonl', 0)}, wr={snap['dlq_counts'].get('writer_dlq.jsonl', 0)}")
+
+    st.subheader("1. Bản ghi & trạng thái cập nhật theo 5 đồng coin")
+    if snap["coin_table"]:
+        st.dataframe(pd.DataFrame(snap["coin_table"]), use_container_width=True, hide_index=True)
+
+    st.subheader("2. Phân tách độ trễ 6 chặng luồng dữ liệu (Big Data Latency Telemetry)")
+    if snap["latency_stages"]:
+        ldf = pd.DataFrame([
+            {
+                "Chặng": r["stage"],
+                "Đã đo live": "Có" if r["measured_live"] else "Chờ Docker",
+                "Số mẫu": r["n_samples"],
+                "P50 (ms)": r["p50_ms"] if r["p50_ms"] is not None else "—",
+                "P95 (ms)": r["p95_ms"] if r["p95_ms"] is not None else "—",
+                "P99 (ms)": r["p99_ms"] if r["p99_ms"] is not None else "—",
+                "Ghi chú": r["note"],
+            }
+            for r in snap["latency_stages"]
+        ])
+        st.dataframe(ldf, use_container_width=True, hide_index=True)
+    else:
+        st.info("Chưa chạy `experiments/benchmark_streaming.py`.")
+
+    live_dl = snap.get("live_docker_load")
+    live_ft = snap.get("live_docker_ft")
+    if live_dl and live_dl.get("summary_by_rate"):
+        st.subheader("3. Kiểm thử tải TÍCH HỢP THỰC TẾ qua Docker (Producer → Redpanda → Apache Flink 1.20 → SQLite)")
+        st.caption(
+            f"Môi trường thực: Apache Flink `{live_dl.get('flink_version')}` (`{live_dl.get('taskmanagers')}` TM, `{live_dl.get('slots_total')}` slots), "
+            f"topic cô lập riêng (`bench_trades_*`), tách biệt hoàn toàn với benchmark cục bộ."
+        )
         st.dataframe(
-            top_movers.rename(columns={
-                "symbol": "Coin", "published_vn": "Thời điểm đăng", "source": "Nguồn",
-                "label": "Nhãn FinBERT", "confidence": "Độ tin cậy", "net_sentiment": "Net Sentiment",
-                ret_col: f"Biến động +{horizon_min}m (%)", "headline": "Tiêu đề bài báo",
-            }),
-            use_container_width=True,
-            hide_index=True,
+            pd.DataFrame(live_dl["summary_by_rate"]).rename(columns={
+                "target_rate_tx_s": "Mức tải (tx/s)", "input_throughput_mean_tx_s": "Input TB (tx/s)",
+                "output_throughput_mean_tx_s": "Output Flink TB (tx/s)", "e2e_p50_mean_ms": "E2E P50 (ms)",
+                "e2e_p95_mean_ms": "E2E P95 (ms)", "backlog_drain_mean_s": "Xả tồn đọng (s)",
+                "total_lost_trades": "Mất lệnh", "total_ohlcv_mismatches": "Lệch OHLCV",
+            })[["Mức tải (tx/s)", "Input TB (tx/s)", "Output Flink TB (tx/s)", "E2E P50 (ms)", "E2E P95 (ms)", "Xả tồn đọng (s)", "Mất lệnh", "Lệch OHLCV"]],
+            use_container_width=True, hide_index=True,
         )
 
+    col_load, col_ft = st.columns([1, 1])
+    with col_load:
+        st.subheader("4. Phục hồi TRỰC TIẾP trên Container Docker (Redpanda & Flink)")
+        if live_ft and live_ft.get("scenarios"):
+            st.success(f"Kiểm thử tích hợp Container thật: **{live_ft['passed_scenarios']}/{live_ft['total_scenarios']} PASS** (0 mất mát / 0 trùng lặp).")
+            st.dataframe(
+                pd.DataFrame([
+                    {"Mã": s["id"], "Kịch bản Container": s["scenario"], "Phục hồi": f"{s['recovery_s']} s", "KQ": "PASS" if s["passed"] else "FAIL"}
+                    for s in live_ft["scenarios"]
+                ]),
+                use_container_width=True, hide_index=True,
+            )
+    with col_ft:
+        st.subheader("5. Kiểm thử thành phần cục bộ (Python / SQLite WAL)")
+        ft = snap["fault_tolerance"]
+        if ft and ft.get("scenarios"):
+            st.info(f"Kiểm thử mô phỏng thành phần cục bộ: **{ft['passed_scenarios']}/{ft['total_scenarios']} PASS** (tách biệt với Container Docker).")
+            st.dataframe(
+                pd.DataFrame([
+                    {"Mã": s["id"], "Kịch bản cục bộ": s["scenario"], "Phục hồi": f"{s['recovery_ms']} ms", "KQ": "PASS" if s["passed"] else "FAIL"}
+                    for s in ft["scenarios"]
+                ]),
+                use_container_width=True, hide_index=True,
+            )
 
-with tab_live:
-    selected_coin = st.segmented_control(
-        "Chọn đồng coin theo dõi",
-        options=q.COINS,
-        default="BTC",
-        selection_mode="single",
-    ) or "BTC"
-    render_live_panel(selected_coin, selected_tf, lookback_minutes, sent_bucket_min, label_filter, min_conf)
+    cm = snap.get("continuous_monitor")
+    if cm:
+        st.subheader("6. Giám sát chạy Streaming thực tế liên tục (Mục 1 / Mục III)")
+        st.caption(
+            f"Phiên hiện tại bắt đầu `{cm.get('session_start_utc')}` · Thời lượng thực đo: **`{cm.get('elapsed_minutes')} phút`** / mục tiêu `{cm.get('target_hours')} giờ` · "
+            f"Giao dịch Kraken duy nhất: `{cm.get('trades_total_unique', 0):,}` (0 trùng) · Tin RSS: `{cm.get('news_jsonl_unique', 0):,}` · "
+            f"Reconnects: `{cm.get('price_collector_reconnects', 0)}`."
+        )
 
-with tab_analytics:
-    render_analytics_panel(min_conf)
+    c_img1, c_img2 = st.columns(2)
+    bd_png = q.EVIDENCE_DIR / "bigdata_docker_performance.png"
+    cs_png = q.EVIDENCE_DIR / "continuous_streaming_telemetry.png"
+    if bd_png.exists():
+        c_img1.image(str(bd_png), caption="Thông lượng & Độ trễ E2E thực tế trên Docker Redpanda + Apache Flink 1.20.6", use_container_width=True)
+    if cs_png.exists():
+        c_img2.image(str(cs_png), caption="Nhật ký chạy Streaming thực tế liên tục (giao dịch, độ trễ, CPU/RAM)", use_container_width=True)
+
+
+with tab_sys:
+    render_system_monitoring()

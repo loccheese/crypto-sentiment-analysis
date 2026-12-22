@@ -1,0 +1,201 @@
+{
+  "generated_at_utc": "2026-12-22 03:56:21 UTC",
+  "dataset": "nv13_predictions_per_article.csv",
+  "total_articles": 50,
+  "model_confidence_intervals": [
+    {
+      "name": "VADER (headline+summary)",
+      "n": 50,
+      "correct": 21,
+      "accuracy": 0.42,
+      "acc_wilson_95ci": [
+        0.2938,
+        0.5577
+      ],
+      "acc_boot_95ci": [
+        0.3,
+        0.56
+      ],
+      "macro_f1": 0.3848,
+      "f1_boot_95ci": [
+        0.2558,
+        0.525
+      ],
+      "conf_ge_80_count": 3,
+      "conf_ge_80_coverage_pct": 6.0,
+      "conf_ge_80_accuracy": 0.6667,
+      "conf_lt_80_count": 47,
+      "conf_lt_80_accuracy": 0.4043
+    },
+    {
+      "name": "FinBERT (headline only)",
+      "n": 50,
+      "correct": 27,
+      "accuracy": 0.54,
+      "acc_wilson_95ci": [
+        0.404,
+        0.6703
+      ],
+      "acc_boot_95ci": [
+        0.4,
+        0.68
+      ],
+      "macro_f1": 0.5399,
+      "f1_boot_95ci": [
+        0.3897,
+        0.6787
+      ],
+      "conf_ge_80_count": 32,
+      "conf_ge_80_coverage_pct": 64.0,
+      "conf_ge_80_accuracy": 0.5938,
+      "conf_lt_80_count": 18,
+      "conf_lt_80_accuracy": 0.4444
+    },
+    {
+      "name": "FinBERT (headline+summary)",
+      "n": 50,
+      "correct": 40,
+      "accuracy": 0.8,
+      "acc_wilson_95ci": [
+        0.6696,
+        0.8876
+      ],
+      "acc_boot_95ci": [
+        0.68,
+        0.9
+      ],
+      "macro_f1": 0.8032,
+      "f1_boot_95ci": [
+        0.6793,
+        0.9018
+      ],
+      "conf_ge_80_count": 39,
+      "conf_ge_80_coverage_pct": 78.0,
+      "conf_ge_80_accuracy": 0.8718,
+      "conf_lt_80_count": 11,
+      "conf_lt_80_accuracy": 0.5455
+    },
+    {
+      "name": "CryptoBERT (headline+summary)",
+      "n": 50,
+      "correct": 24,
+      "accuracy": 0.48,
+      "acc_wilson_95ci": [
+        0.348,
+        0.6149
+      ],
+      "acc_boot_95ci": [
+        0.34,
+        0.62
+      ],
+      "macro_f1": 0.4472,
+      "f1_boot_95ci": [
+        0.2995,
+        0.5772
+      ],
+      "conf_ge_80_count": 10,
+      "conf_ge_80_coverage_pct": 20.0,
+      "conf_ge_80_accuracy": 0.4,
+      "conf_lt_80_count": 40,
+      "conf_lt_80_accuracy": 0.5
+    }
+  ],
+  "mcnemar_paired_tests": [
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "FinBERT (headline only)",
+      "both_correct": 24,
+      "a_correct_b_wrong": 16,
+      "a_wrong_b_correct": 3,
+      "both_wrong": 7,
+      "discordant_total": 19,
+      "mcnemar_chi2_cc": 7.5789,
+      "p_exact": 0.004425,
+      "significant_5pct": true
+    },
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "CryptoBERT (headline+summary)",
+      "both_correct": 20,
+      "a_correct_b_wrong": 20,
+      "a_wrong_b_correct": 4,
+      "both_wrong": 6,
+      "discordant_total": 24,
+      "mcnemar_chi2_cc": 9.375,
+      "p_exact": 0.001544,
+      "significant_5pct": true
+    },
+    {
+      "model_a": "FinBERT (headline+summary)",
+      "model_b": "VADER (headline+summary)",
+      "both_correct": 18,
+      "a_correct_b_wrong": 22,
+      "a_wrong_b_correct": 3,
+      "both_wrong": 7,
+      "discordant_total": 25,
+      "mcnemar_chi2_cc": 12.96,
+      "p_exact": 0.000157,
+      "significant_5pct": true
+    }
+  ],
+  "summary_impact_analysis": {
+    "total_articles_with_summary": 50,
+    "predictions_changed_by_summary": 22,
+    "improved_wrong_to_right": 16,
+    "degraded_right_to_wrong": 3,
+    "net_gain_articles": 13,
+    "net_accuracy_gain_pct": 26.0,
+    "improved_examples": [
+      {
+        "id": "2",
+        "symbol": "BTC",
+        "headline": "Live updates: Bitcoin pulls off worst levels as stocks move higher",
+        "manual": "positive"
+      },
+      {
+        "id": "3",
+        "symbol": "BTC",
+        "headline": "Texas adopts new power grid fees for Bitcoin miners, AI data centers",
+        "manual": "negative"
+      },
+      {
+        "id": "4",
+        "symbol": "BTC",
+        "headline": "Bank of Japan lifts rates to 31-year high as global tightening picks up",
+        "manual": "negative"
+      },
+      {
+        "id": "8",
+        "symbol": "BTC",
+        "headline": "Bitcoin Whale Moves $23 Million in BTC After 15 Years of Dormancy",
+        "manual": "neutral"
+      },
+      {
+        "id": "11",
+        "symbol": "ETH",
+        "headline": "Base forms quantum security group with Coinbase, Ledger and Uniswap",
+        "manual": "positive"
+      }
+    ],
+    "degraded_examples": [
+      {
+        "id": "10",
+        "symbol": "BTC",
+        "headline": "Bitcoin Developers Drop 'Tripwire' in Revised Quantum-Era Upgrade Plan Dubbed 'Waystone'",
+        "manual": "neutral"
+      },
+      {
+        "id": "33",
+        "symbol": "XRP",
+        "headline": "Will XRP Recover? $20.5 Million Debt Cut Eases Liquidation Risk",
+        "manual": "positive"
+      },
+      {
+        "id": "50",
+        "symbol": "HYPE",
+        "headline": "Bitcoin Price: $257 Million in Short Liquidations at Risk Above $59,900",
+        "manual": "neutral"
+      }
+    ]
+  }
+}

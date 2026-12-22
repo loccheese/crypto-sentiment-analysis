@@ -1,0 +1,694 @@
+{
+  "generated_at_utc": "2026-12-22 05:55:57 UTC",
+  "db_name": "app.db",
+  "alignment_rule": "zero_look_ahead (candle_end <= published_at + h, max_lag_seconds=300; straddling candle excluded from Volume Ratio)",
+  "primary_horizon_m": 15,
+  "n_candles_1m": 49768,
+  "raw_pairs_total": 338,
+  "raw_unique_articles": 265,
+  "primary_text_verified_pairs": 307,
+  "primary_text_verified_articles": 248,
+  "rq1_returns": [
+    {
+      "horizon_m": 5,
+      "label": "positive",
+      "n_pairs": 88,
+      "n_articles": 63,
+      "mean_pct": -0.0263,
+      "median_pct": -0.0362,
+      "std_pct": 0.1835,
+      "up_pct": 35.2
+    },
+    {
+      "horizon_m": 5,
+      "label": "neutral",
+      "n_pairs": 108,
+      "n_articles": 93,
+      "mean_pct": -0.031,
+      "median_pct": -0.032,
+      "std_pct": 0.2605,
+      "up_pct": 45.4
+    },
+    {
+      "horizon_m": 5,
+      "label": "negative",
+      "n_pairs": 108,
+      "n_articles": 89,
+      "mean_pct": -0.0077,
+      "median_pct": -0.016,
+      "std_pct": 0.2161,
+      "up_pct": 41.7
+    },
+    {
+      "horizon_m": 15,
+      "label": "positive",
+      "n_pairs": 87,
+      "n_articles": 62,
+      "mean_pct": -0.0152,
+      "median_pct": -0.0134,
+      "std_pct": 0.302,
+      "up_pct": 44.8
+    },
+    {
+      "horizon_m": 15,
+      "label": "neutral",
+      "n_pairs": 108,
+      "n_articles": 93,
+      "mean_pct": -0.0356,
+      "median_pct": -0.0289,
+      "std_pct": 0.465,
+      "up_pct": 45.4
+    },
+    {
+      "horizon_m": 15,
+      "label": "negative",
+      "n_pairs": 108,
+      "n_articles": 89,
+      "mean_pct": 0.0092,
+      "median_pct": -0.0406,
+      "std_pct": 0.3326,
+      "up_pct": 43.5
+    },
+    {
+      "horizon_m": 30,
+      "label": "positive",
+      "n_pairs": 88,
+      "n_articles": 63,
+      "mean_pct": -0.0502,
+      "median_pct": -0.0375,
+      "std_pct": 0.4082,
+      "up_pct": 45.5
+    },
+    {
+      "horizon_m": 30,
+      "label": "neutral",
+      "n_pairs": 108,
+      "n_articles": 93,
+      "mean_pct": -0.0489,
+      "median_pct": -0.1349,
+      "std_pct": 0.5849,
+      "up_pct": 40.7
+    },
+    {
+      "horizon_m": 30,
+      "label": "negative",
+      "n_pairs": 107,
+      "n_articles": 89,
+      "mean_pct": -0.0241,
+      "median_pct": -0.0208,
+      "std_pct": 0.4693,
+      "up_pct": 46.7
+    },
+    {
+      "horizon_m": 60,
+      "label": "positive",
+      "n_pairs": 88,
+      "n_articles": 63,
+      "mean_pct": -0.1983,
+      "median_pct": -0.1166,
+      "std_pct": 0.9668,
+      "up_pct": 40.9
+    },
+    {
+      "horizon_m": 60,
+      "label": "neutral",
+      "n_pairs": 108,
+      "n_articles": 93,
+      "mean_pct": -0.1297,
+      "median_pct": -0.1466,
+      "std_pct": 0.7461,
+      "up_pct": 39.8
+    },
+    {
+      "horizon_m": 60,
+      "label": "negative",
+      "n_pairs": 105,
+      "n_articles": 87,
+      "mean_pct": -0.0077,
+      "median_pct": 0.0575,
+      "std_pct": 0.7541,
+      "up_pct": 52.4
+    }
+  ],
+  "rq1_pos_minus_neg_bootstrap": {
+    "5": {
+      "n_art_a": 63,
+      "n_art_b": 89,
+      "diff": -0.021,
+      "ci_low": -0.0884,
+      "ci_high": 0.0434
+    },
+    "15": {
+      "n_art_a": 62,
+      "n_art_b": 89,
+      "diff": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015
+    },
+    "30": {
+      "n_art_a": 63,
+      "n_art_b": 89,
+      "diff": -0.0295,
+      "ci_low": -0.1809,
+      "ci_high": 0.1139
+    },
+    "60": {
+      "n_art_a": 63,
+      "n_art_b": 87,
+      "diff": -0.1781,
+      "ci_low": -0.4545,
+      "ci_high": 0.089
+    }
+  },
+  "rq2_volatility": [
+    {
+      "group": "Cảm xúc mạnh (`|p_pos - p_neg| >= 0.60`)",
+      "n_pairs_15m": 166,
+      "n_articles_15m": 128,
+      "abs_5m_mean": 0.1412,
+      "abs_5m_med": 0.0973,
+      "abs_15m_mean": 0.2241,
+      "abs_15m_med": 0.1343,
+      "abs_30m_mean": 0.3046,
+      "abs_30m_med": 0.2104,
+      "abs_60m_mean": 0.5393,
+      "abs_60m_med": 0.3274
+    },
+    {
+      "group": "Cảm xúc yếu / trung tính (`|p_pos - p_neg| < 0.60`)",
+      "n_pairs_15m": 137,
+      "n_articles_15m": 116,
+      "abs_5m_mean": 0.1644,
+      "abs_5m_med": 0.1194,
+      "abs_15m_mean": 0.2824,
+      "abs_15m_med": 0.1865,
+      "abs_30m_mean": 0.395,
+      "abs_30m_med": 0.2589,
+      "abs_60m_mean": 0.5714,
+      "abs_60m_med": 0.4234
+    },
+    {
+      "group": "Nhãn cảm xúc (`positive` + `negative`)",
+      "n_pairs_15m": 195,
+      "n_articles_15m": 151,
+      "abs_5m_mean": 0.1356,
+      "abs_5m_med": 0.0977,
+      "abs_15m_mean": 0.2234,
+      "abs_15m_med": 0.1338,
+      "abs_30m_mean": 0.3159,
+      "abs_30m_med": 0.2104,
+      "abs_60m_mean": 0.5569,
+      "abs_60m_med": 0.3494
+    },
+    {
+      "group": "Nhãn trung lập (`neutral`)",
+      "n_pairs_15m": 108,
+      "n_articles_15m": 93,
+      "abs_5m_mean": 0.1808,
+      "abs_5m_med": 0.1247,
+      "abs_15m_mean": 0.2993,
+      "abs_15m_med": 0.1958,
+      "abs_30m_mean": 0.3989,
+      "abs_30m_med": 0.2784,
+      "abs_60m_mean": 0.5485,
+      "abs_60m_med": 0.3971
+    },
+    {
+      "group": "Độ tin cậy cao (`p_max >= 0.80`)",
+      "n_pairs_15m": 205,
+      "n_articles_15m": 161,
+      "abs_5m_mean": 0.1432,
+      "abs_5m_med": 0.1013,
+      "abs_15m_mean": 0.2375,
+      "abs_15m_med": 0.1418,
+      "abs_30m_mean": 0.3274,
+      "abs_30m_med": 0.2284,
+      "abs_60m_mean": 0.5371,
+      "abs_60m_med": 0.3479
+    },
+    {
+      "group": "Độ tin cậy vừa/thấp (`p_max < 0.80`)",
+      "n_pairs_15m": 98,
+      "n_articles_15m": 83,
+      "abs_5m_mean": 0.1694,
+      "abs_5m_med": 0.1193,
+      "abs_15m_mean": 0.2775,
+      "abs_15m_med": 0.169,
+      "abs_30m_mean": 0.384,
+      "abs_30m_med": 0.2213,
+      "abs_60m_mean": 0.5893,
+      "abs_60m_med": 0.4297
+    }
+  ],
+  "rq3_volume_overall": {
+    "n_articles": 244,
+    "est": 1.0481,
+    "ci_low": 0.9258,
+    "ci_high": 1.209
+  },
+  "rq3_volume_by_group": [
+    {
+      "group": "Toàn bộ mẫu hợp lệ",
+      "n_pairs": 303,
+      "n_articles": 244,
+      "median_vr": 1.0351,
+      "mean_vr": 1.5301,
+      "ci_low": 0.9258,
+      "ci_high": 1.209,
+      "pct_above_1": 51.5
+    },
+    {
+      "group": "Tin mang cảm xúc (`positive` + `negative`)",
+      "n_pairs": 195,
+      "n_articles": 151,
+      "median_vr": 1.0447,
+      "mean_vr": 1.4095,
+      "ci_low": 0.9311,
+      "ci_high": 1.2404,
+      "pct_above_1": 53.3
+    },
+    {
+      "group": "Tin trung lập (`neutral`)",
+      "n_pairs": 108,
+      "n_articles": 93,
+      "median_vr": 0.9263,
+      "mean_vr": 1.7477,
+      "ci_low": 0.7579,
+      "ci_high": 1.3513,
+      "pct_above_1": 48.1
+    },
+    {
+      "group": "Độ tin cậy cao (`p_max >= 0.80`)",
+      "n_pairs": 205,
+      "n_articles": 161,
+      "median_vr": 1.0077,
+      "mean_vr": 1.6018,
+      "ci_low": 0.8438,
+      "ci_high": 1.1886,
+      "pct_above_1": 50.2
+    }
+  ],
+  "rq3_drop_reasons": {
+    "insufficient_pre_bars": 3,
+    "insufficient_post_bars": 1
+  },
+  "rq4_by_coin": [
+    {
+      "symbol": "BTC",
+      "n_pairs_total": 115,
+      "n_articles_total": 115,
+      "ok_5m": 112,
+      "ok_15m": 111,
+      "ok_30m": 111,
+      "ok_60m": 109,
+      "ok_vol": 111,
+      "mean_ret_15m": -0.0252,
+      "mean_abs_15m": 0.2067,
+      "status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "ETH",
+      "n_pairs_total": 66,
+      "n_articles_total": 66,
+      "ok_5m": 66,
+      "ok_15m": 66,
+      "ok_30m": 66,
+      "ok_60m": 66,
+      "ok_vol": 66,
+      "mean_ret_15m": 0.0073,
+      "mean_abs_15m": 0.2076,
+      "status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "SOL",
+      "n_pairs_total": 44,
+      "n_articles_total": 44,
+      "ok_5m": 44,
+      "ok_15m": 44,
+      "ok_30m": 44,
+      "ok_60m": 44,
+      "ok_vol": 44,
+      "mean_ret_15m": 0.0273,
+      "mean_abs_15m": 0.3545,
+      "status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "XRP",
+      "n_pairs_total": 41,
+      "n_articles_total": 41,
+      "ok_5m": 41,
+      "ok_15m": 41,
+      "ok_30m": 41,
+      "ok_60m": 41,
+      "ok_vol": 41,
+      "mean_ret_15m": -0.013,
+      "mean_abs_15m": 0.1917,
+      "status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "HYPE",
+      "n_pairs_total": 41,
+      "n_articles_total": 41,
+      "ok_5m": 41,
+      "ok_15m": 41,
+      "ok_30m": 41,
+      "ok_60m": 41,
+      "ok_vol": 41,
+      "mean_ret_15m": -0.0618,
+      "mean_abs_15m": 0.385,
+      "status": "Đạt ngưỡng tối thiểu (N>=30)"
+    }
+  ],
+  "rq5_altcoin_ar": [
+    {
+      "horizon_m": 5,
+      "label": "positive",
+      "n_pairs": 59,
+      "n_articles": 48,
+      "raw_mean_pct": -0.0346,
+      "ar_mean_pct": -0.0015,
+      "ar_median_pct": 0.001
+    },
+    {
+      "horizon_m": 5,
+      "label": "neutral",
+      "n_pairs": 72,
+      "n_articles": 66,
+      "raw_mean_pct": -0.0463,
+      "ar_mean_pct": -0.0067,
+      "ar_median_pct": -0.008
+    },
+    {
+      "horizon_m": 5,
+      "label": "negative",
+      "n_pairs": 57,
+      "n_articles": 51,
+      "raw_mean_pct": 0.0038,
+      "ar_mean_pct": 0.0289,
+      "ar_median_pct": 0.0015
+    },
+    {
+      "horizon_m": 15,
+      "label": "positive",
+      "n_pairs": 59,
+      "n_articles": 48,
+      "raw_mean_pct": -0.0235,
+      "ar_mean_pct": -0.0103,
+      "ar_median_pct": -0.0192
+    },
+    {
+      "horizon_m": 15,
+      "label": "neutral",
+      "n_pairs": 72,
+      "n_articles": 66,
+      "raw_mean_pct": -0.0444,
+      "ar_mean_pct": 0.0019,
+      "ar_median_pct": -0.0251
+    },
+    {
+      "horizon_m": 15,
+      "label": "negative",
+      "n_pairs": 57,
+      "n_articles": 51,
+      "raw_mean_pct": 0.0393,
+      "ar_mean_pct": 0.0208,
+      "ar_median_pct": -0.0022
+    },
+    {
+      "horizon_m": 30,
+      "label": "positive",
+      "n_pairs": 57,
+      "n_articles": 46,
+      "raw_mean_pct": -0.0911,
+      "ar_mean_pct": -0.048,
+      "ar_median_pct": 0.0037
+    },
+    {
+      "horizon_m": 30,
+      "label": "neutral",
+      "n_pairs": 71,
+      "n_articles": 65,
+      "raw_mean_pct": -0.08,
+      "ar_mean_pct": 0.0007,
+      "ar_median_pct": 0.0094
+    },
+    {
+      "horizon_m": 30,
+      "label": "negative",
+      "n_pairs": 56,
+      "n_articles": 50,
+      "raw_mean_pct": -0.0277,
+      "ar_mean_pct": -0.0257,
+      "ar_median_pct": -0.0096
+    },
+    {
+      "horizon_m": 60,
+      "label": "positive",
+      "n_pairs": 57,
+      "n_articles": 46,
+      "raw_mean_pct": -0.1841,
+      "ar_mean_pct": -0.022,
+      "ar_median_pct": -0.0025
+    },
+    {
+      "horizon_m": 60,
+      "label": "neutral",
+      "n_pairs": 71,
+      "n_articles": 65,
+      "raw_mean_pct": -0.1395,
+      "ar_mean_pct": -0.0044,
+      "ar_median_pct": 0.0058
+    },
+    {
+      "horizon_m": 60,
+      "label": "negative",
+      "n_pairs": 56,
+      "n_articles": 50,
+      "raw_mean_pct": -0.0361,
+      "ar_mean_pct": -0.0659,
+      "ar_median_pct": -0.0424
+    }
+  ],
+  "rq5_ar_pos_minus_neg_bootstrap": {
+    "5": {
+      "n_art_a": 48,
+      "n_art_b": 51,
+      "diff": -0.0361,
+      "ci_low": -0.0877,
+      "ci_high": 0.0134
+    },
+    "15": {
+      "n_art_a": 48,
+      "n_art_b": 51,
+      "diff": -0.0587,
+      "ci_low": -0.1472,
+      "ci_high": 0.0338
+    },
+    "30": {
+      "n_art_a": 46,
+      "n_art_b": 50,
+      "diff": -0.0752,
+      "ci_low": -0.1918,
+      "ci_high": 0.053
+    },
+    "60": {
+      "n_art_a": 46,
+      "n_art_b": 50,
+      "diff": -0.0187,
+      "ci_low": -0.1736,
+      "ci_high": 0.1415
+    }
+  },
+  "statistical_tests": [
+    {
+      "id": "spearman_ret_5m",
+      "family": "RQ1_Spearman",
+      "desc": "Spearman net_sentiment vs R(+5m) [cấp bài báo]",
+      "n_articles": 245,
+      "stat": 0.0016,
+      "p_raw": 0.9798,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_abs_5m",
+      "family": "RQ2_Spearman",
+      "desc": "Spearman |net_sentiment| vs |R(+5m)| [cấp bài báo]",
+      "n_articles": 245,
+      "stat": -0.0512,
+      "p_raw": 0.4245,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "kw_ret_5m",
+      "family": "RQ1_KruskalWallis",
+      "desc": "Kruskal-Wallis 3 nhóm sentiment trên R(+5m) [cấp bài báo]",
+      "n_articles": 245,
+      "stat": 0.072,
+      "p_raw": 0.9646,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_ret_15m",
+      "family": "RQ1_Spearman",
+      "desc": "Spearman net_sentiment vs R(+15m) [cấp bài báo]",
+      "n_articles": 244,
+      "stat": 0.009,
+      "p_raw": 0.8882,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_abs_15m",
+      "family": "RQ2_Spearman",
+      "desc": "Spearman |net_sentiment| vs |R(+15m)| [cấp bài báo]",
+      "n_articles": 244,
+      "stat": -0.0572,
+      "p_raw": 0.3733,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "kw_ret_15m",
+      "family": "RQ1_KruskalWallis",
+      "desc": "Kruskal-Wallis 3 nhóm sentiment trên R(+15m) [cấp bài báo]",
+      "n_articles": 244,
+      "stat": 0.2945,
+      "p_raw": 0.8631,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_ret_30m",
+      "family": "RQ1_Spearman",
+      "desc": "Spearman net_sentiment vs R(+30m) [cấp bài báo]",
+      "n_articles": 245,
+      "stat": -0.0253,
+      "p_raw": 0.6939,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_abs_30m",
+      "family": "RQ2_Spearman",
+      "desc": "Spearman |net_sentiment| vs |R(+30m)| [cấp bài báo]",
+      "n_articles": 245,
+      "stat": -0.1061,
+      "p_raw": 0.0977,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "kw_ret_30m",
+      "family": "RQ1_KruskalWallis",
+      "desc": "Kruskal-Wallis 3 nhóm sentiment trên R(+30m) [cấp bài báo]",
+      "n_articles": 245,
+      "stat": 0.8013,
+      "p_raw": 0.6699,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_ret_60m",
+      "family": "RQ1_Spearman",
+      "desc": "Spearman net_sentiment vs R(+60m) [cấp bài báo]",
+      "n_articles": 243,
+      "stat": -0.1023,
+      "p_raw": 0.1118,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_abs_60m",
+      "family": "RQ2_Spearman",
+      "desc": "Spearman |net_sentiment| vs |R(+60m)| [cấp bài báo]",
+      "n_articles": 243,
+      "stat": -0.116,
+      "p_raw": 0.0712,
+      "p_holm": 0.9256,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "kw_ret_60m",
+      "family": "RQ1_KruskalWallis",
+      "desc": "Kruskal-Wallis 3 nhóm sentiment trên R(+60m) [cấp bài báo]",
+      "n_articles": 243,
+      "stat": 2.8401,
+      "p_raw": 0.2417,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    },
+    {
+      "id": "spearman_hc_15m",
+      "family": "RQ1_HighConf",
+      "desc": "Spearman nhóm độ tin cậy cao (>=0.80) trên R(+15m) [cấp bài báo]",
+      "n_articles": 161,
+      "stat": 0.0797,
+      "p_raw": 0.3149,
+      "p_holm": 1.0,
+      "conclusion": "Chưa đủ bằng chứng bác bỏ H0 trên mẫu hiện tại (p >= 0.05)"
+    }
+  ],
+  "sensitivity_checks": [
+    {
+      "spec": "Chính: text-verified, max_lag=300s",
+      "n_pairs_15m": 303,
+      "n_articles_15m": 244,
+      "pos_minus_neg_pct": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015
+    },
+    {
+      "spec": "Độ nhạy 1: siết max_lag=120s",
+      "n_pairs_15m": 301,
+      "n_articles_15m": 243,
+      "pos_minus_neg_pct": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015
+    },
+    {
+      "spec": "Độ nhạy 2: loại sự kiện chồng lấn < 60 phút cùng coin",
+      "n_pairs_15m": 264,
+      "n_articles_15m": 213,
+      "pos_minus_neg_pct": -0.0364,
+      "ci_low": -0.1444,
+      "ci_high": 0.0689
+    },
+    {
+      "spec": "Độ nhạy 3: bao gồm cả tin gắn qua RSS tag-hint",
+      "n_pairs_15m": 333,
+      "n_articles_15m": 261,
+      "pos_minus_neg_pct": 0.0019,
+      "ci_low": -0.1005,
+      "ci_high": 0.1026
+    }
+  ],
+  "car_summary": {
+    "positive": {
+      "n_at_t0_raw": 88,
+      "n_at_t0_car": 59,
+      "raw_plus15": -0.0152,
+      "raw_plus60": -0.1983,
+      "car_plus15": -0.0102,
+      "car_plus60": -0.0217
+    },
+    "neutral": {
+      "n_at_t0_raw": 108,
+      "n_at_t0_car": 72,
+      "raw_plus15": -0.0356,
+      "raw_plus60": -0.1297,
+      "car_plus15": 0.0015,
+      "car_plus60": -0.0041
+    },
+    "negative": {
+      "n_at_t0_raw": 108,
+      "n_at_t0_car": 57,
+      "raw_plus15": 0.0092,
+      "raw_plus60": -0.0077,
+      "car_plus15": 0.0208,
+      "car_plus60": -0.0657
+    }
+  }
+}

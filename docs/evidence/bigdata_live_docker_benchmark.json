@@ -1,0 +1,694 @@
+{
+  "generated_at_utc": "2026-12-22 04:23:22 UTC",
+  "execution_mode": "LIVE_DOCKER_REDPANDA_FLINK_ISOLATED_TOPICS",
+  "flink_version": "1.20.6",
+  "taskmanagers": 1,
+  "slots_total": 2,
+  "host_ram_total_gb": 7.25,
+  "host_cpu_cores": 16,
+  "isolation_note": "Chạy trực tiếp qua Redpanda (redpanda-0) + Apache Flink 1.20 thật trên topic tách biệt (bench_trades_*) và SQLite WAL tạm, không pha trộn vào data/app.db.",
+  "summary_by_rate": [
+    {
+      "target_rate_tx_s": 10,
+      "trials": 3,
+      "input_throughput_mean_tx_s": 10.0,
+      "output_throughput_mean_tx_s": 8.4,
+      "e2e_p50_mean_ms": 877.8,
+      "e2e_p95_mean_ms": 1850.0,
+      "e2e_p99_mean_ms": 1850.0,
+      "backlog_drain_mean_s": 0.381,
+      "consumer_lag_max": 21,
+      "host_cpu_mean_pct": 53.6,
+      "host_ram_mean_mb": 6630.4,
+      "total_lost_trades": 0,
+      "total_duplicate_trades": 0,
+      "total_ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 100,
+      "trials": 3,
+      "input_throughput_mean_tx_s": 99.7,
+      "output_throughput_mean_tx_s": 90.0,
+      "e2e_p50_mean_ms": 279.7,
+      "e2e_p95_mean_ms": 1256.6,
+      "e2e_p99_mean_ms": 1256.6,
+      "backlog_drain_mean_s": 0.216,
+      "consumer_lag_max": 244,
+      "host_cpu_mean_pct": 39.7,
+      "host_ram_mean_mb": 6629.8,
+      "total_lost_trades": 0,
+      "total_duplicate_trades": 0,
+      "total_ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 500,
+      "trials": 3,
+      "input_throughput_mean_tx_s": 497.5,
+      "output_throughput_mean_tx_s": 444.1,
+      "e2e_p50_mean_ms": 271.5,
+      "e2e_p95_mean_ms": 1256.0,
+      "e2e_p99_mean_ms": 1256.0,
+      "backlog_drain_mean_s": 0.242,
+      "consumer_lag_max": 1232,
+      "host_cpu_mean_pct": 33.9,
+      "host_ram_mean_mb": 6669.6,
+      "total_lost_trades": 0,
+      "total_duplicate_trades": 0,
+      "total_ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 1000,
+      "trials": 3,
+      "input_throughput_mean_tx_s": 987.1,
+      "output_throughput_mean_tx_s": 826.7,
+      "e2e_p50_mean_ms": 444.4,
+      "e2e_p95_mean_ms": 1427.9,
+      "e2e_p99_mean_ms": 1427.9,
+      "backlog_drain_mean_s": 0.399,
+      "consumer_lag_max": 2842,
+      "host_cpu_mean_pct": 36.9,
+      "host_ram_mean_mb": 6730.0,
+      "total_lost_trades": 0,
+      "total_duplicate_trades": 0,
+      "total_ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 3000,
+      "trials": 3,
+      "input_throughput_mean_tx_s": 2944.6,
+      "output_throughput_mean_tx_s": 2506.9,
+      "e2e_p50_mean_ms": 414.1,
+      "e2e_p95_mean_ms": 1398.3,
+      "e2e_p99_mean_ms": 1398.3,
+      "backlog_drain_mean_s": 0.358,
+      "consumer_lag_max": 9062,
+      "host_cpu_mean_pct": 50.3,
+      "host_ram_mean_mb": 6815.6,
+      "total_lost_trades": 0,
+      "total_duplicate_trades": 0,
+      "total_ohlcv_mismatches": 0
+    }
+  ],
+  "all_trials": [
+    {
+      "target_rate_tx_s": 10,
+      "trial": 1,
+      "n_trades_sent": 20,
+      "n_trades_in_flink_candles": 20,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 10.0,
+      "output_throughput_tx_s": 7.6,
+      "backlog_drain_s": 0.633,
+      "e2e_p50_ms": 1128.83,
+      "e2e_p95_ms": 2098.38,
+      "e2e_p99_ms": 2098.38,
+      "sqlite_write_p95_ms": 17.43,
+      "consumer_lag_after": 0,
+      "host_cpu_pct": 64.5,
+      "host_ram_used_mb": 6682.4,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "49.17%",
+          "mem_usage": "794.4MiB / 3.451GiB",
+          "mem_pct": "22.48%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.94%",
+          "mem_usage": "611.5MiB / 3.451GiB",
+          "mem_pct": "17.31%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.78%",
+          "mem_usage": "499.1MiB / 3.451GiB",
+          "mem_pct": "14.12%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 10,
+      "trial": 2,
+      "n_trades_sent": 20,
+      "n_trades_in_flink_candles": 20,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 10.0,
+      "output_throughput_tx_s": 9.0,
+      "backlog_drain_s": 0.211,
+      "e2e_p50_ms": 707.68,
+      "e2e_p95_ms": 1680.26,
+      "e2e_p99_ms": 1680.26,
+      "sqlite_write_p95_ms": 8.22,
+      "consumer_lag_after": 21,
+      "host_cpu_pct": 59.8,
+      "host_ram_used_mb": 6558.2,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "3.31%",
+          "mem_usage": "778.9MiB / 3.451GiB",
+          "mem_pct": "22.04%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.60%",
+          "mem_usage": "611.5MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.79%",
+          "mem_usage": "499.3MiB / 3.451GiB",
+          "mem_pct": "14.13%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 10,
+      "trial": 3,
+      "n_trades_sent": 20,
+      "n_trades_in_flink_candles": 20,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 10.0,
+      "output_throughput_tx_s": 8.7,
+      "backlog_drain_s": 0.3,
+      "e2e_p50_ms": 796.84,
+      "e2e_p95_ms": 1771.51,
+      "e2e_p99_ms": 1771.51,
+      "sqlite_write_p95_ms": 8.06,
+      "consumer_lag_after": 5,
+      "host_cpu_pct": 36.4,
+      "host_ram_used_mb": 6650.7,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.64%",
+          "mem_usage": "770MiB / 3.451GiB",
+          "mem_pct": "21.79%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.86%",
+          "mem_usage": "611.4MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.92%",
+          "mem_usage": "499MiB / 3.451GiB",
+          "mem_pct": "14.12%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 100,
+      "trial": 1,
+      "n_trades_sent": 200,
+      "n_trades_in_flink_candles": 200,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 100.0,
+      "output_throughput_tx_s": 91.7,
+      "backlog_drain_s": 0.18,
+      "e2e_p50_ms": 237.36,
+      "e2e_p95_ms": 1213.01,
+      "e2e_p99_ms": 1213.01,
+      "sqlite_write_p95_ms": 8.63,
+      "consumer_lag_after": 206,
+      "host_cpu_pct": 42.7,
+      "host_ram_used_mb": 6644.5,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "3.46%",
+          "mem_usage": "769.9MiB / 3.451GiB",
+          "mem_pct": "21.79%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "2.71%",
+          "mem_usage": "611.4MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.72%",
+          "mem_usage": "499.5MiB / 3.451GiB",
+          "mem_pct": "14.13%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 100,
+      "trial": 2,
+      "n_trades_sent": 200,
+      "n_trades_in_flink_candles": 200,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 100.0,
+      "output_throughput_tx_s": 88.8,
+      "backlog_drain_s": 0.252,
+      "e2e_p50_ms": 308.44,
+      "e2e_p95_ms": 1284.44,
+      "e2e_p99_ms": 1284.44,
+      "sqlite_write_p95_ms": 7.81,
+      "consumer_lag_after": 43,
+      "host_cpu_pct": 33.6,
+      "host_ram_used_mb": 6644.4,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.29%",
+          "mem_usage": "768.8MiB / 3.451GiB",
+          "mem_pct": "21.76%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.63%",
+          "mem_usage": "610.5MiB / 3.451GiB",
+          "mem_pct": "17.28%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.92%",
+          "mem_usage": "499.4MiB / 3.451GiB",
+          "mem_pct": "14.13%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 100,
+      "trial": 3,
+      "n_trades_sent": 200,
+      "n_trades_in_flink_candles": 200,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 99.0,
+      "output_throughput_tx_s": 89.4,
+      "backlog_drain_s": 0.216,
+      "e2e_p50_ms": 293.4,
+      "e2e_p95_ms": 1272.29,
+      "e2e_p99_ms": 1272.29,
+      "sqlite_write_p95_ms": 7.14,
+      "consumer_lag_after": 244,
+      "host_cpu_pct": 42.8,
+      "host_ram_used_mb": 6600.4,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "3.21%",
+          "mem_usage": "759.7MiB / 3.451GiB",
+          "mem_pct": "21.50%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "2.76%",
+          "mem_usage": "610.5MiB / 3.451GiB",
+          "mem_pct": "17.28%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "6.54%",
+          "mem_usage": "499.2MiB / 3.451GiB",
+          "mem_pct": "14.13%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 500,
+      "trial": 1,
+      "n_trades_sent": 1000,
+      "n_trades_in_flink_candles": 1000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 492.8,
+      "output_throughput_tx_s": 435.6,
+      "backlog_drain_s": 0.267,
+      "e2e_p50_ms": 314.84,
+      "e2e_p95_ms": 1298.79,
+      "e2e_p99_ms": 1298.79,
+      "sqlite_write_p95_ms": 8.09,
+      "consumer_lag_after": 231,
+      "host_cpu_pct": 33.4,
+      "host_ram_used_mb": 6660.9,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.46%",
+          "mem_usage": "761.7MiB / 3.451GiB",
+          "mem_pct": "21.56%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.70%",
+          "mem_usage": "610.4MiB / 3.451GiB",
+          "mem_pct": "17.27%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.86%",
+          "mem_usage": "499.1MiB / 3.451GiB",
+          "mem_pct": "14.12%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 500,
+      "trial": 2,
+      "n_trades_sent": 1000,
+      "n_trades_in_flink_candles": 1000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 499.9,
+      "output_throughput_tx_s": 447.2,
+      "backlog_drain_s": 0.236,
+      "e2e_p50_ms": 255.76,
+      "e2e_p95_ms": 1240.92,
+      "e2e_p99_ms": 1240.92,
+      "sqlite_write_p95_ms": 7.82,
+      "consumer_lag_after": 1232,
+      "host_cpu_pct": 36.7,
+      "host_ram_used_mb": 6628.1,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.96%",
+          "mem_usage": "749.5MiB / 3.451GiB",
+          "mem_pct": "21.21%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.42%",
+          "mem_usage": "610.4MiB / 3.451GiB",
+          "mem_pct": "17.27%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.74%",
+          "mem_usage": "499.6MiB / 3.451GiB",
+          "mem_pct": "14.14%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 500,
+      "trial": 3,
+      "n_trades_sent": 1000,
+      "n_trades_in_flink_candles": 1000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 499.9,
+      "output_throughput_tx_s": 449.5,
+      "backlog_drain_s": 0.224,
+      "e2e_p50_ms": 243.93,
+      "e2e_p95_ms": 1228.43,
+      "e2e_p99_ms": 1228.43,
+      "sqlite_write_p95_ms": 9.86,
+      "consumer_lag_after": 241,
+      "host_cpu_pct": 31.7,
+      "host_ram_used_mb": 6719.8,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.05%",
+          "mem_usage": "750.2MiB / 3.451GiB",
+          "mem_pct": "21.23%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.40%",
+          "mem_usage": "611.4MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.70%",
+          "mem_usage": "499.9MiB / 3.451GiB",
+          "mem_pct": "14.15%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 1000,
+      "trial": 1,
+      "n_trades_sent": 2000,
+      "n_trades_in_flink_candles": 2000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 977.2,
+      "output_throughput_tx_s": 772.8,
+      "backlog_drain_s": 0.541,
+      "e2e_p50_ms": 607.05,
+      "e2e_p95_ms": 1590.41,
+      "e2e_p99_ms": 1590.41,
+      "sqlite_write_p95_ms": 8.51,
+      "consumer_lag_after": 2242,
+      "host_cpu_pct": 34.9,
+      "host_ram_used_mb": 6646.2,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "3.09%",
+          "mem_usage": "758.1MiB / 3.451GiB",
+          "mem_pct": "21.45%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.74%",
+          "mem_usage": "611.4MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.88%",
+          "mem_usage": "501.1MiB / 3.451GiB",
+          "mem_pct": "14.18%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 1000,
+      "trial": 2,
+      "n_trades_sent": 2000,
+      "n_trades_in_flink_candles": 2000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 999.8,
+      "output_throughput_tx_s": 871.1,
+      "backlog_drain_s": 0.296,
+      "e2e_p50_ms": 314.96,
+      "e2e_p95_ms": 1298.08,
+      "e2e_p99_ms": 1298.08,
+      "sqlite_write_p95_ms": 8.27,
+      "consumer_lag_after": 841,
+      "host_cpu_pct": 35.7,
+      "host_ram_used_mb": 6740.9,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.34%",
+          "mem_usage": "759.1MiB / 3.451GiB",
+          "mem_pct": "21.48%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.74%",
+          "mem_usage": "611.4MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.79%",
+          "mem_usage": "501.5MiB / 3.451GiB",
+          "mem_pct": "14.19%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 1000,
+      "trial": 3,
+      "n_trades_sent": 2000,
+      "n_trades_in_flink_candles": 2000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 984.4,
+      "output_throughput_tx_s": 836.1,
+      "backlog_drain_s": 0.36,
+      "e2e_p50_ms": 411.25,
+      "e2e_p95_ms": 1395.33,
+      "e2e_p99_ms": 1395.33,
+      "sqlite_write_p95_ms": 8.73,
+      "consumer_lag_after": 2842,
+      "host_cpu_pct": 40.1,
+      "host_ram_used_mb": 6802.8,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "3.40%",
+          "mem_usage": "756.4MiB / 3.451GiB",
+          "mem_pct": "21.41%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "3.03%",
+          "mem_usage": "611.2MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.88%",
+          "mem_usage": "501.8MiB / 3.451GiB",
+          "mem_pct": "14.20%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 3000,
+      "trial": 1,
+      "n_trades_sent": 6000,
+      "n_trades_in_flink_candles": 6000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 2937.9,
+      "output_throughput_tx_s": 2520.0,
+      "backlog_drain_s": 0.339,
+      "e2e_p50_ms": 398.49,
+      "e2e_p95_ms": 1384.7,
+      "e2e_p99_ms": 1384.7,
+      "sqlite_write_p95_ms": 8.55,
+      "consumer_lag_after": 3061,
+      "host_cpu_pct": 41.4,
+      "host_ram_used_mb": 6675.2,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.16%",
+          "mem_usage": "759.9MiB / 3.451GiB",
+          "mem_pct": "21.50%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.67%",
+          "mem_usage": "611.3MiB / 3.451GiB",
+          "mem_pct": "17.30%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.81%",
+          "mem_usage": "503.1MiB / 3.451GiB",
+          "mem_pct": "14.24%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 3000,
+      "trial": 2,
+      "n_trades_sent": 6000,
+      "n_trades_in_flink_candles": 6000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 2896.7,
+      "output_throughput_tx_s": 2407.4,
+      "backlog_drain_s": 0.421,
+      "e2e_p50_ms": 511.29,
+      "e2e_p95_ms": 1494.42,
+      "e2e_p99_ms": 1494.42,
+      "sqlite_write_p95_ms": 8.73,
+      "consumer_lag_after": 9062,
+      "host_cpu_pct": 56.1,
+      "host_ram_used_mb": 7006.2,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.84%",
+          "mem_usage": "762.9MiB / 3.451GiB",
+          "mem_pct": "21.59%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "2.54%",
+          "mem_usage": "608.6MiB / 3.451GiB",
+          "mem_pct": "17.22%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.96%",
+          "mem_usage": "505MiB / 3.451GiB",
+          "mem_pct": "14.29%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    },
+    {
+      "target_rate_tx_s": 3000,
+      "trial": 3,
+      "n_trades_sent": 6000,
+      "n_trades_in_flink_candles": 6000,
+      "expected_1s_candles": 10,
+      "received_1s_candles": 10,
+      "achieved_input_tx_s": 2999.3,
+      "output_throughput_tx_s": 2593.3,
+      "backlog_drain_s": 0.313,
+      "e2e_p50_ms": 332.56,
+      "e2e_p95_ms": 1315.86,
+      "e2e_p99_ms": 1315.86,
+      "sqlite_write_p95_ms": 8.92,
+      "consumer_lag_after": 6001,
+      "host_cpu_pct": 53.4,
+      "host_ram_used_mb": 6765.5,
+      "docker_stats": {
+        "crypto-sentiment-taskmanager-1": {
+          "cpu_pct": "2.21%",
+          "mem_usage": "779.7MiB / 3.451GiB",
+          "mem_pct": "22.07%"
+        },
+        "crypto-sentiment-jobmanager-1": {
+          "cpu_pct": "1.70%",
+          "mem_usage": "609.3MiB / 3.451GiB",
+          "mem_pct": "17.24%"
+        },
+        "redpanda-0": {
+          "cpu_pct": "0.82%",
+          "mem_usage": "506.9MiB / 3.451GiB",
+          "mem_pct": "14.34%"
+        }
+      },
+      "lost_trades": 0,
+      "duplicate_trades": 0,
+      "duplicate_candle_msgs": 0,
+      "missing_candles": 0,
+      "ohlcv_mismatches": 0
+    }
+  ]
+}

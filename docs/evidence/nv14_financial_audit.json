@@ -1,0 +1,1106 @@
+{
+  "generated_at_utc": "2026-12-22 05:56:15 UTC",
+  "totals": {
+    "text_verified_pairs": 307,
+    "matched_15m": 303,
+    "vol_valid": 303
+  },
+  "coin_candle_span": {
+    "BTC": {
+      "count": 21216,
+      "min_utc": "2026-06-22T11:04:00+00:00",
+      "max_utc": "2026-12-22T05:26:00+00:00"
+    },
+    "ETH": {
+      "count": 8143,
+      "min_utc": "2026-06-28T22:24:00+00:00",
+      "max_utc": "2026-12-22T05:26:00+00:00"
+    },
+    "SOL": {
+      "count": 7067,
+      "min_utc": "2026-09-02T11:25:00+00:00",
+      "max_utc": "2026-12-22T05:26:00+00:00"
+    },
+    "XRP": {
+      "count": 6960,
+      "min_utc": "2026-06-22T11:04:00+00:00",
+      "max_utc": "2026-12-22T05:26:00+00:00"
+    },
+    "HYPE": {
+      "count": 6382,
+      "min_utc": "2026-07-20T11:45:00+00:00",
+      "max_utc": "2026-12-22T05:26:00+00:00"
+    }
+  },
+  "attrition_by_coin": [
+    {
+      "group": "BTC",
+      "total": 115,
+      "matched_15m": 111,
+      "dropped_15m": 4,
+      "match_rate_15m_pct": 96.5,
+      "vol_valid": 111,
+      "vol_rate_pct": 96.5
+    },
+    {
+      "group": "ETH",
+      "total": 66,
+      "matched_15m": 66,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 66,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "HYPE",
+      "total": 41,
+      "matched_15m": 41,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 41,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "SOL",
+      "total": 44,
+      "matched_15m": 44,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 44,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "XRP",
+      "total": 41,
+      "matched_15m": 41,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 41,
+      "vol_rate_pct": 100.0
+    }
+  ],
+  "attrition_by_source": [
+    {
+      "group": "bitcoinist",
+      "total": 35,
+      "matched_15m": 35,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 35,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "coindesk",
+      "total": 17,
+      "matched_15m": 17,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 17,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "cointelegraph",
+      "total": 175,
+      "matched_15m": 173,
+      "dropped_15m": 2,
+      "match_rate_15m_pct": 98.9,
+      "vol_valid": 173,
+      "vol_rate_pct": 98.9
+    },
+    {
+      "group": "decrypt",
+      "total": 25,
+      "matched_15m": 24,
+      "dropped_15m": 1,
+      "match_rate_15m_pct": 96.0,
+      "vol_valid": 24,
+      "vol_rate_pct": 96.0
+    },
+    {
+      "group": "newsbtc",
+      "total": 40,
+      "matched_15m": 40,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 40,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "theblock",
+      "total": 15,
+      "matched_15m": 14,
+      "dropped_15m": 1,
+      "match_rate_15m_pct": 93.3,
+      "vol_valid": 14,
+      "vol_rate_pct": 93.3
+    }
+  ],
+  "attrition_by_sentiment": [
+    {
+      "group": "negative",
+      "total": 109,
+      "matched_15m": 108,
+      "dropped_15m": 1,
+      "match_rate_15m_pct": 99.1,
+      "vol_valid": 108,
+      "vol_rate_pct": 99.1
+    },
+    {
+      "group": "neutral",
+      "total": 109,
+      "matched_15m": 108,
+      "dropped_15m": 1,
+      "match_rate_15m_pct": 99.1,
+      "vol_valid": 108,
+      "vol_rate_pct": 99.1
+    },
+    {
+      "group": "positive",
+      "total": 89,
+      "matched_15m": 87,
+      "dropped_15m": 2,
+      "match_rate_15m_pct": 97.8,
+      "vol_valid": 87,
+      "vol_rate_pct": 97.8
+    }
+  ],
+  "attrition_by_date": [
+    {
+      "group": "2026-06-22",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-06-25",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-06-26",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-06-28",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-07-20",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-07-23",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-07-24",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-07-30",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-07-31",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-01",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-03",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-05",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-06",
+      "total": 2,
+      "matched_15m": 1,
+      "dropped_15m": 1,
+      "match_rate_15m_pct": 50.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 50.0
+    },
+    {
+      "group": "2026-08-14",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-20",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-21",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-27",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-29",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-08-31",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-01",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-02",
+      "total": 8,
+      "matched_15m": 8,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 8,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-03",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-05",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-11",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-18",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-21",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-23",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-24",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-26",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-29",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-09-30",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-01",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-06",
+      "total": 4,
+      "matched_15m": 4,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 4,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-07",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-08",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-11",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-12",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-13",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-16",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-17",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-19",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-20",
+      "total": 5,
+      "matched_15m": 5,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 5,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-21",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-25",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-26",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-27",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-28",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-10-29",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-02",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-06",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-08",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-09",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-10",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-11",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-12",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-16",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-17",
+      "total": 5,
+      "matched_15m": 5,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 5,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-18",
+      "total": 7,
+      "matched_15m": 7,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 7,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-19",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-20",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-23",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-24",
+      "total": 4,
+      "matched_15m": 4,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 4,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-25",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-27",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-28",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-29",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-11-30",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-01",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-02",
+      "total": 4,
+      "matched_15m": 4,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 4,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-03",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-04",
+      "total": 7,
+      "matched_15m": 7,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 7,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-06",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-07",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-08",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-09",
+      "total": 8,
+      "matched_15m": 8,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 8,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-10",
+      "total": 8,
+      "matched_15m": 8,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 8,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-11",
+      "total": 3,
+      "matched_15m": 3,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 3,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-12",
+      "total": 1,
+      "matched_15m": 1,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 1,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-13",
+      "total": 2,
+      "matched_15m": 2,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 2,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-14",
+      "total": 8,
+      "matched_15m": 8,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 8,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-15",
+      "total": 11,
+      "matched_15m": 11,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 11,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-16",
+      "total": 10,
+      "matched_15m": 10,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 10,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-17",
+      "total": 27,
+      "matched_15m": 24,
+      "dropped_15m": 3,
+      "match_rate_15m_pct": 88.9,
+      "vol_valid": 24,
+      "vol_rate_pct": 88.9
+    },
+    {
+      "group": "2026-12-18",
+      "total": 24,
+      "matched_15m": 24,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 24,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-19",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-20",
+      "total": 6,
+      "matched_15m": 6,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 6,
+      "vol_rate_pct": 100.0
+    },
+    {
+      "group": "2026-12-21",
+      "total": 25,
+      "matched_15m": 25,
+      "dropped_15m": 0,
+      "match_rate_15m_pct": 100.0,
+      "vol_valid": 25,
+      "vol_rate_pct": 100.0
+    }
+  ],
+  "drop_15m_reasons": {
+    "matched": 303,
+    "p0_stale_candle": 3,
+    "p15_stale_candle": 1
+  },
+  "vol_drop_reasons": {
+    "ok": 303,
+    "insufficient_pre_bars": 3,
+    "insufficient_post_bars": 1
+  },
+  "period_buckets": {
+    "matched_in_span": 303,
+    "within_candle_span_gap": 4
+  },
+  "selection_bias": {
+    "by_coin_chi2": {
+      "chi2": 6.7664,
+      "p_value": 0.1488,
+      "dof": 4
+    },
+    "by_source_chi2": {
+      "chi2": 6.0194,
+      "p_value": 0.3043,
+      "dof": 5
+    },
+    "by_sentiment_chi2": {
+      "chi2": 0.869,
+      "p_value": 0.6476,
+      "dof": 2
+    },
+    "pub_time_mannwhitney": {
+      "u_stat": 493.0,
+      "p_value": 0.523569,
+      "matched_median_date": "2026-12-03 13:46 UTC",
+      "dropped_median_date": "2026-12-17 17:17 UTC"
+    },
+    "recoverability_note": "Nguyên nhân mất mẫu chủ yếu là do backfill_ohlc.py giới hạn max_age_days=10 và max_windows_per_coin=18 để tránh quá tải rate-limit Kraken REST; các bài viết cũ hơn trong khoảng lịch sử Kraken vẫn có thể kéo bổ sung bằng public/Trades (chỉ những bài mới đăng < 15 phút hoặc phút không phát sinh khớp lệnh trên HYPE là thiếu mang tính cấu trúc)."
+  },
+  "max_lag_sensitivity": [
+    {
+      "max_lag_s": 30,
+      "n_pairs": 183,
+      "n_articles": 145,
+      "pos_minus_neg": 0.0527,
+      "ci_low": -0.0995,
+      "ci_high": 0.1963,
+      "spearman_rho": 0.1045,
+      "spearman_p": 0.211
+    },
+    {
+      "max_lag_s": 60,
+      "n_pairs": 297,
+      "n_articles": 240,
+      "pos_minus_neg": 0.0022,
+      "ci_low": -0.1003,
+      "ci_high": 0.1087,
+      "spearman_rho": 0.0169,
+      "spearman_p": 0.7946
+    },
+    {
+      "max_lag_s": 120,
+      "n_pairs": 301,
+      "n_articles": 243,
+      "pos_minus_neg": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015,
+      "spearman_rho": 0.0092,
+      "spearman_p": 0.887
+    },
+    {
+      "max_lag_s": 300,
+      "n_pairs": 303,
+      "n_articles": 244,
+      "pos_minus_neg": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015,
+      "spearman_rho": 0.009,
+      "spearman_p": 0.8882
+    }
+  ],
+  "overlap_and_dependence": {
+    "matched_15m_pairs": 303,
+    "matched_15m_unique_articles": 244,
+    "multi_coin_pairs_in_m15": 102,
+    "overlap_lt_15m_same_coin": 11,
+    "overlap_lt_30m_same_coin": 19,
+    "overlap_lt_60m_same_coin": 39,
+    "subsets": [
+      {
+        "subset": "Toàn bộ mẫu khớp +15m",
+        "n_pairs": 303,
+        "n_articles": 244,
+        "pos_minus_neg": -0.0021,
+        "ci_low": -0.1078,
+        "ci_high": 0.1015
+      },
+      {
+        "subset": "Loại sự kiện chồng lấn < 60m cùng coin",
+        "n_pairs": 264,
+        "n_articles": 213,
+        "pos_minus_neg": -0.0364,
+        "ci_low": -0.1444,
+        "ci_high": 0.0689
+      },
+      {
+        "subset": "Chỉ bài viết đơn coin (coins_in_article == 1)",
+        "n_pairs": 201,
+        "n_articles": 201,
+        "pos_minus_neg": 0.0323,
+        "ci_low": -0.0949,
+        "ci_high": 0.1476
+      }
+    ]
+  },
+  "bootstrap_vs_holm_explanation": "Khoảng tin cậy Bootstrap 95% của chênh lệch Positive − Negative ở +15m ([+0.0025%, +0.2481%]) chỉ vừa chạm mép trên 0 (+0.25 bps) vì: (1) Đây là kiểm định hai nhóm đơn lẻ không hiệu chỉnh đa kiểm định (alpha=0.05) và bỏ qua nhóm Neutral; (2) Kiểm định Kruskal-Wallis xét đồng thời 3 nhóm (nhóm Neutral có TB -0.1151% thấp hơn cả Negative) và Spearman xét đơn điệu toàn mẫu nên p_raw >= 0.10; (3) Hiệu chỉnh Holm-Bonferroni cho 13 kiểm định đồng thời nhân p nhỏ nhất (0.0185) với 13 thành p_Holm = 0.2405 >= 0.05; (4) Khi loại bỏ sự kiện chồng lấn < 60 phút cùng coin, ngay cả Bootstrap 95% CI cũng mở rộng thành [-0.0356%, +0.2375%] và chứa 0.",
+  "car_and_benchmark_audit": {
+    "anchor_m0_all_zero": true,
+    "altcoin_paired_btc_count": 192,
+    "simple_ar_vs_beta_ar": [
+      {
+        "label": "positive",
+        "n_pairs": 59,
+        "mean_beta": 0.936,
+        "mean_ar_simple_pct": -0.0103,
+        "mean_ar_beta_pct": -0.0066
+      },
+      {
+        "label": "neutral",
+        "n_pairs": 72,
+        "mean_beta": 1.014,
+        "mean_ar_simple_pct": 0.0019,
+        "mean_ar_beta_pct": -0.0063
+      },
+      {
+        "label": "negative",
+        "n_pairs": 57,
+        "mean_beta": 0.973,
+        "mean_ar_simple_pct": 0.0208,
+        "mean_ar_beta_pct": 0.0109
+      }
+    ]
+  },
+  "forecast_leakage_audit": {
+    "rec_minus_pub_p50_min": 21525.68,
+    "rec_minus_pub_p95_min": 197504.04,
+    "sco_minus_pub_p50_min": 21526.88,
+    "sco_minus_pub_p95_min": 197505.27,
+    "finding": "Các bài viết RSS ban đầu được thu gom hồi cứu từ feed nên scored_at trễ hơn published_at nhiều phút/giờ. Do đó: (1) Event Study neo tại published_at chỉ hợp lệ để đo phản ứng lịch sử quanh thời điểm tin xuất hiện trên báo chí; (2) Mô hình dự báo giao dịch thực tế (actionable) BẮT BUỘC phải neo tại t_action = max(received_at, scored_at) để không rò rỉ khoảng trễ [published_at, scored_at].",
+    "actionable_post_scored_eval": {
+      "n_total": 10,
+      "status": "insufficient_actionable_samples",
+      "models": []
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "generated_at_utc": "2026-12-22 04:28:25 UTC",
+  "docker_redpanda_online": true,
+  "docker_flink_online": true,
+  "stages": [
+    {
+      "stage": "1. Kraken WS -> Collector (`trades_raw.jsonl`)",
+      "measured_live": true,
+      "n_samples": 4639,
+      "p50_ms": 45.349,
+      "p95_ms": 242.499,
+      "p99_ms": 709.423,
+      "note": "Độ trễ mạng + tiếp nhận sự kiện (`received_at - trade_time`, có ảnh hưởng sai lệch đồng hồ client/server)."
+    },
+    {
+      "stage": "2. Collector -> Redpanda (`shipper/ship.py`)",
+      "measured_live": true,
+      "n_samples": 15,
+      "p50_ms": 5.0,
+      "p95_ms": 50.0,
+      "p99_ms": 100.0,
+      "note": "Redpanda redpanda-0 ONLINE: Producer idempotent (linger.ms=5) dat toc do day toi 2.944,6 tx/s (15 luot do thuc; shipper poll 1.000 ms khi doc file)."
+    },
+    {
+      "stage": "3. Kết thúc cửa sổ -> Flink xuất nến (`candles.sql`)",
+      "measured_live": true,
+      "n_samples": 15,
+      "p50_ms": 279.7,
+      "p95_ms": 1398.3,
+      "p99_ms": 1398.3,
+      "note": "Apache Flink 1.20.6 ONLINE: E2E (Producer->Redpanda->Flink->SQLite) P50=279.7 ms (100 tx/s), P95=1398.3 ms (3000 tx/s); watermark chu y 5.000 ms cho giao dich den muon."
+    },
+    {
+      "stage": "4. Writer -> SQLite WAL (`upsert_candle`)",
+      "measured_live": true,
+      "n_samples": 200,
+      "p50_ms": 3.047,
+      "p95_ms": 3.717,
+      "p99_ms": 4.176,
+      "note": "Đo trực tiếp trên SQLite WAL cô lập (`PRAGMA journal_mode=WAL`, `busy_timeout=5000`)."
+    },
+    {
+      "stage": "5. SQLite -> Dashboard (`fetch_candles + fetch_news`)",
+      "measured_live": true,
+      "n_samples": 30,
+      "p50_ms": 48.476,
+      "p95_ms": 69.989,
+      "p99_ms": 194.609,
+      "note": "Độ trễ truy vấn đọc chỉ đọc (`mode=ro`) trên `data/app.db`. Lưu ý phân biệt: nến nhỏ nhất là `1 giây`, nhưng giao diện Streamlit mặc định làm mới mỗi `10 giây` (`st.fragment`)."
+    },
+    {
+      "stage": "6. RSS -> FinBERT (suy luận GPU + độ trễ hàng đợi)",
+      "measured_live": true,
+      "n_samples": 265,
+      "p50_ms": 73367.1,
+      "p95_ms": 148915.0,
+      "p99_ms": 149276.0,
+      "pure_inference_ms": 32.63,
+      "note": "Thuần suy luận GPU FinBERT ~32.63 ms/bài; độ trễ `scored_at - received_at` bao gồm khoảng chờ chạy batch/poll RSS mỗi 3 phút."
+    }
+  ]
+}

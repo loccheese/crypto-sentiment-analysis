@@ -1,0 +1,96 @@
+{
+  "generated_at_utc": "2026-12-22 05:58:05 UTC",
+  "method_unchanged_guarantee": "Giữ nguyên 100% quy tắc ghép giá zero-look-ahead (src/analytics/alignment.py), Bootstrap phân cụm theo bài báo, và hiệu chỉnh đa kiểm định Holm — chỉ mở rộng lịch sử nến 1 phút thật từ Kraken public/Trades.",
+  "overall": {
+    "candles_1m_before": 17594,
+    "candles_1m_after": 49768,
+    "matched_15m_before": 125,
+    "matched_15m_after": 303,
+    "vol_valid_before": 97,
+    "vol_valid_after": 303,
+    "pos_minus_neg_15m_before": {
+      "n_art_a": 21,
+      "n_art_b": 50,
+      "diff": 0.1236,
+      "ci_low": 0.0025,
+      "ci_high": 0.2481
+    },
+    "pos_minus_neg_15m_after": {
+      "n_art_a": 62,
+      "n_art_b": 89,
+      "diff": -0.0021,
+      "ci_low": -0.1078,
+      "ci_high": 0.1015
+    },
+    "holm_significant_before": "0/13",
+    "holm_significant_after": "0/13",
+    "vr_median_before": 1.1028,
+    "vr_median_after": 1.0351,
+    "selection_bias_date_p_before": 0.0,
+    "selection_bias_date_p_after": 0.523569,
+    "forecast_total_before": 83,
+    "forecast_total_after": 286
+  },
+  "by_coin": [
+    {
+      "symbol": "BTC",
+      "pairs_total": 115,
+      "before_15m": 61,
+      "after_15m": 111,
+      "before_60m": 47,
+      "after_60m": 109,
+      "before_vol": 49,
+      "after_vol": 111,
+      "before_status": "Đạt ngưỡng tối thiểu (N>=30)",
+      "after_status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "ETH",
+      "pairs_total": 66,
+      "before_15m": 35,
+      "after_15m": 66,
+      "before_60m": 28,
+      "after_60m": 66,
+      "before_vol": 28,
+      "after_vol": 66,
+      "before_status": "Đạt ngưỡng tối thiểu (N>=30)",
+      "after_status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "SOL",
+      "pairs_total": 44,
+      "before_15m": 11,
+      "after_15m": 44,
+      "before_60m": 8,
+      "after_60m": 44,
+      "before_vol": 8,
+      "after_vol": 44,
+      "before_status": "Thăm dò (N=11 < 30)",
+      "after_status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "XRP",
+      "pairs_total": 41,
+      "before_15m": 12,
+      "after_15m": 41,
+      "before_60m": 7,
+      "after_60m": 41,
+      "before_vol": 7,
+      "after_vol": 41,
+      "before_status": "Thăm dò (N=12 < 30)",
+      "after_status": "Đạt ngưỡng tối thiểu (N>=30)"
+    },
+    {
+      "symbol": "HYPE",
+      "pairs_total": 41,
+      "before_15m": 6,
+      "after_15m": 41,
+      "before_60m": 5,
+      "after_60m": 41,
+      "before_vol": 5,
+      "after_vol": 41,
+      "before_status": "Thăm dò (N=6 < 30)",
+      "after_status": "Đạt ngưỡng tối thiểu (N>=30)"
+    }
+  ]
+}

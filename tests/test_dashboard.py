@@ -1,4 +1,4 @@
-"""Unit tests for Dashboard read-only queries, 5m/15m/1h resampling, alerts, and missing-news handling."""
+"""Unit & Cross-Check tests for 4-Tab Dashboard read-only queries, resampling, alerts, and Event Study parity."""
 from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
@@ -6,11 +6,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pandas as pd
+
 root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / "src" / "sqlite_writer"))
 sys.path.insert(0, str(root / "src" / "dashboard"))
+sys.path.insert(0, str(root / "experiments"))
 import writer
 import queries as q
+import price_impact
 
 c1m = json.loads((root / "fixtures" / "candles_1m.jsonl").read_text(encoding="utf-8").splitlines()[0])
 c5s = json.loads((root / "fixtures" / "candles_5s.jsonl").read_text(encoding="utf-8").splitlines()[0])
@@ -27,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
     db_path = Path(tmp) / "app.db"
     wconn = writer.open_db(db_path)
     base_dt = datetime(2026, 12, 15, 17, 0, tzinfo=timezone.utc)
-    # Insert 5 consecutive 1m candles: open=100 -> high=108 -> low=99 -> close=106, vol=1 each
+    # Insert 3 consecutive 1m candles: open=100 -> high=108 -> low=99 -> close=106, vol=2 each
     ohlc_seq = [("100", "103", "99", "101"), ("101", "105", "100", "104"), ("104", "108", "103", "106")]
     for idx, (o, h, l, c) in enumerate(ohlc_seq):
         ts = (base_dt + timedelta(minutes=idx)).strftime("%Y-%m-%dT%H:%M:00.000000Z")
@@ -65,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
         tl = q.build_sentiment_timeline(df_news_btc, bucket_minutes=60)
         assert len(tl) == 1 and abs(tl.iloc[0]["net_score"] - 0.86) < 1e-6
 
-        # 3. Missing-news window must report has_data=False ("thiếu dữ liệu"), NOT neutral, and empty timeline
+        # 3. Missing-news window must report has_data=False ("thiếu dữ liệu"), NOT neutral
         df_news_hype = q.fetch_news(rconn, "HYPE", lookback_minutes=60, now_utc=ref_now)
         assert df_news_hype.empty
         s_hype = q.summarize_sentiment(df_news_hype)
@@ -82,25 +86,88 @@ with tempfile.TemporaryDirectory() as tmp:
 
         # 5. 3-row Plotly chart builds cleanly with and without news
         fig1 = q.build_price_volume_figure(df_5m, df_news_btc, "BTC", "5m")
-        assert len(fig1.data) >= 4  # Candlestick + Volume + News marker + Net Sentiment bar
+        assert len(fig1.data) >= 4
         fig2 = q.build_price_volume_figure(df_5m, df_news_hype, "BTC", "5m")
-        assert len(fig2.data) == 2  # Candlestick + Volume only (no fake 0 sentiment bar)
+        assert len(fig2.data) == 2
         print("PASS 3-row Plotly candlestick + volume + aggregated sentiment figure")
 
-        # 6. Cross-coin comparison, publisher bias, confidence filtering, and event-study queries
+        # 6. Cross-coin comparison, publisher bias, confidence filtering, Market Overview & System Monitoring
         assert len(q.filter_news_df(df_news_btc, "positive", 0.85)) == 1
         assert len(q.filter_news_df(df_news_btc, "positive", 0.95)) == 0
         cross_df = q.fetch_cross_coin_sentiment(rconn, lookback_minutes=60, now_utc=ref_now)
         assert len(cross_df) == 5
         btc_row = cross_df[cross_df["symbol"] == "BTC"].iloc[0]
         hype_row = cross_df[cross_df["symbol"] == "HYPE"].iloc[0]
-        import pandas as pd
         assert btc_row["total"] == 1 and abs(btc_row["weighted_index"] - 0.86) < 1e-4
         assert hype_row["total"] == 0 and pd.isna(hype_row["weighted_index"]) and hype_row["status"] == "Thiếu dữ liệu"
         src_df = q.fetch_source_sentiment(rconn, lookback_minutes=60, now_utc=ref_now)
         assert len(src_df) == 1 and src_df.iloc[0]["pos_pct"] == 100.0
         assert len(q.build_cross_coin_figure(cross_df).data) >= 4
         assert len(q.build_source_bias_figure(src_df).data) == 3
-        print("PASS cross-coin sentiment analytics, publisher bias, and confidence filter")
+
+        mkt_df = q.fetch_market_overview_table(rconn, lookback_minutes=60, now_utc=ref_now)
+        assert len(mkt_df) == 5 and mkt_df[mkt_df["symbol"] == "BTC"].iloc[0]["latest_close"] == 106.0
+        assert mkt_df[mkt_df["symbol"] == "HYPE"].iloc[0]["status"] == "Thiếu dữ liệu"
+        snap = q.fetch_system_monitoring_snapshot(rconn, db_path=db_path)
+        assert snap["table_counts"]["candles"] == 3 and len(snap["coin_table"]) == 5
+        print("PASS Tab 1 Market Overview, Tab 2 Cross-Coin/Source & Tab 4 System Monitoring")
     finally:
         rconn.close()
+
+    # 7. Cross-Check Parity: Dashboard queries.py vs experiments/price_impact.py on exact same DB
+    db2 = Path(tmp) / "parity.db"
+    w2 = writer.open_db(db2)
+    t_base = datetime(2026, 12, 20, 9, 30, tzinfo=timezone.utc)
+    for m in range(105):  # 09:30 -> 11:14 UTC
+        ts = (t_base + timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:00.000000Z")
+        btc_p = str(100000 + m * 20)
+        eth_p = str(2000 + m * 2)
+        vol_eth = "10" if m < 30 else ("999" if m == 30 else "25")  # m=30 is 10:00 (straddling 10:00:45)
+        writer.upsert_candle(w2, "candles_1m", {
+            "schema_version": 1, "symbol": "BTC", "minute_start_utc": ts,
+            "open": btc_p, "high": btc_p, "low": btc_p, "close": btc_p, "volume": "5", "trade_count": 3,
+        })
+        writer.upsert_candle(w2, "candles_1m", {
+            "schema_version": 1, "symbol": "ETH", "minute_start_utc": ts,
+            "open": eth_p, "high": eth_p, "low": eth_p, "close": eth_p, "volume": vol_eth, "trade_count": 4,
+        })
+    writer.upsert_news(w2, {
+        "schema_version": 1, "source": "coindesk", "news_key": "coindesk:parity1",
+        "symbols": ["ETH"], "headline": "Ethereum Layer-2 throughput climbs strongly", "summary": "ETH adoption rises.",
+        "url": "https://example.org/eth-parity",
+        "published_at": "2026-12-20T10:00:45.000000Z",
+        "updated_at": "2026-12-20T10:00:45.000000Z",
+        "received_at": "2026-12-20T10:01:00.000000Z",
+        "label": "positive", "p_positive": 0.92, "p_neutral": 0.05, "p_negative": 0.03,
+        "model_id": "ProsusAI/finbert@testrev", "scored_at": "2026-12-20T10:01:02.000000Z",
+    })
+    w2.close()
+
+    r2 = q.open_readonly_db(db2)
+    try:
+        df_dash = q.fetch_event_study_df(r2, text_verified_only=True)
+        _, _, _, df_exp = price_impact.compute_matched_events(r2)
+        assert len(df_dash) == 1 and len(df_exp) == 1
+        d_row = df_dash.iloc[0]
+        e_row = df_exp.iloc[0]
+        # Must select 09:59:00 (closes 10:00:00 <= 10:00:45), NEVER 10:00:00 (closes 10:01:00)
+        assert d_row["p0_candle_start"] == "2026-12-20T09:59:00.000000Z"
+        for col in ("p0", "ret_5m_pct", "ret_15m_pct", "ret_30m_pct", "ret_60m_pct", "ar_15m_pct", "vol_ratio_15m"):
+            assert abs(float(d_row[col]) - float(e_row[col])) < 1e-9, f"Mismatch on {col}: {d_row[col]} vs {e_row[col]}"
+        assert abs(float(d_row["vol_ratio_15m"]) - 2.5) < 1e-6  # straddling 999 excluded -> 25/10 = 2.5
+
+        c_win, aligned = q.fetch_single_event_window(r2, "ETH", "2026-12-20T10:00:45.000000Z")
+        assert len(c_win) > 50 and aligned["p0"] == float(e_row["p0"])
+        fig_ev = q.build_single_event_figure(c_win, {"symbol": "ETH", "published_at": "2026-12-20T10:00:45.000000Z"}, aligned)
+        assert len(fig_ev.data) >= 3
+        print("PASS cross-check parity (Dashboard == price_impact.py) & Tab 3 single-event window")
+    finally:
+        r2.close()
+
+    # 8. Missing DB / disconnected state must fail gracefully without exceptions
+    missing_db = Path(tmp) / "does_not_exist.db"
+    assert q.open_readonly_db(missing_db) is None
+    snap_off = q.fetch_system_monitoring_snapshot(None, db_path=missing_db)
+    assert snap_off["db_exists"] is False and snap_off["db_size_mb"] == 0.0
+    assert q.fetch_candles(None, "BTC").empty and q.fetch_news(None, "BTC").empty
+    print("PASS graceful handling of missing DB and disconnected states")

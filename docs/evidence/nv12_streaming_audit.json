@@ -1,0 +1,80 @@
+{
+  "generated_at_utc": "2026-12-22 05:56:21 UTC",
+  "trades_jsonl": {
+    "raw_lines": 27471,
+    "unique_trade_keys": 27471,
+    "duplicate_trade_keys": 0,
+    "by_coin": {
+      "BTC": 16320,
+      "ETH": 5478,
+      "SOL": 2629,
+      "XRP": 2213,
+      "HYPE": 831
+    },
+    "obs_start_utc": "2026-12-19T06:03:49.383265+00:00",
+    "obs_end_utc": "2026-12-22T05:56:21.040325+00:00",
+    "obs_span_minutes": 4312.53,
+    "latency_samples": 21997,
+    "raw_signed_samples": 27471,
+    "neg_clock_skew_samples": 5474,
+    "raw_signed_p50_ms": 135.29,
+    "p50_ms": 183.87,
+    "p95_ms": 534.44,
+    "p99_ms": 855.19,
+    "max_ms": 3919.68
+  },
+  "sqlite": {
+    "table_counts": {
+      "candles_1s": 2290,
+      "candles_5s": 1546,
+      "candles": 49768,
+      "news": 265,
+      "news_symbols": 338
+    },
+    "by_coin": {
+      "BTC": {
+        "candles_1s": 1065,
+        "candles_5s": 535,
+        "candles_1m": 21216,
+        "news_links": 116,
+        "min_1m_utc": "2026-06-22T11:04:00.000000Z",
+        "max_1m_utc": "2026-12-22T05:26:00.000000Z"
+      },
+      "ETH": {
+        "candles_1s": 471,
+        "candles_5s": 366,
+        "candles_1m": 8143,
+        "news_links": 70,
+        "min_1m_utc": "2026-06-28T22:24:00.000000Z",
+        "max_1m_utc": "2026-12-22T05:26:00.000000Z"
+      },
+      "SOL": {
+        "candles_1s": 425,
+        "candles_5s": 343,
+        "candles_1m": 7067,
+        "news_links": 51,
+        "min_1m_utc": "2026-09-02T11:25:00.000000Z",
+        "max_1m_utc": "2026-12-22T05:26:00.000000Z"
+      },
+      "XRP": {
+        "candles_1s": 266,
+        "candles_5s": 240,
+        "candles_1m": 6960,
+        "news_links": 50,
+        "min_1m_utc": "2026-06-22T11:04:00.000000Z",
+        "max_1m_utc": "2026-12-22T05:26:00.000000Z"
+      },
+      "HYPE": {
+        "candles_1s": 63,
+        "candles_5s": 62,
+        "candles_1m": 6382,
+        "news_links": 51,
+        "min_1m_utc": "2026-07-20T11:45:00.000000Z",
+        "max_1m_utc": "2026-12-22T05:26:00.000000Z"
+      }
+    },
+    "bad_probability_rows": 0,
+    "score_lag_p50_s": 73.37,
+    "score_lag_p95_s": 148.92
+  }
+}

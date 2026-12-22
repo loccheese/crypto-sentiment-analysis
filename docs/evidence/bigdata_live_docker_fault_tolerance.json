@@ -1,0 +1,58 @@
+{
+  "generated_at_utc": "2026-12-22 04:23:22 UTC",
+  "execution_mode": "LIVE_DOCKER_CONTAINER_FAULT_INJECTION",
+  "total_scenarios": 5,
+  "passed_scenarios": 5,
+  "scenarios": [
+    {
+      "id": "FT_LIVE_1",
+      "mode": "LIVE_DOCKER_REDPANDA_FLINK",
+      "scenario": "Gửi giao dịch trùng lặp gấp 3 lần (90 bản tin -> 30 giao dịch duy nhất) qua Redpanda + Flink sống",
+      "passed": true,
+      "recovery_s": 0.82,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Flink trades_unique khử trùng thành công: trade_count=30 (kỳ vọng 30), volume=3 BTC (kỳ vọng 3)."
+    },
+    {
+      "id": "FT_LIVE_2",
+      "mode": "LIVE_DOCKER_REDPANDA_FLINK",
+      "scenario": "Giao dịch đến muộn quá ngưỡng Watermark 5 giây trên Flink sống (trễ 8 giây)",
+      "passed": true,
+      "recovery_s": 2.79,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Nến tại cửa sổ gốc giữ đúng trade_count=1, high=1500 (giao dịch trễ 8s giá 9999 bị Flink loại bỏ đúng quy tắc watermark 5s)."
+    },
+    {
+      "id": "FT_LIVE_3",
+      "mode": "LIVE_DOCKER_REDPANDA_FLINK",
+      "scenario": "Khởi động lại container Apache Flink TaskManager & kiểm tra phục hồi Checkpoint",
+      "passed": true,
+      "recovery_s": 26.53,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Checkpoints hoàn tất trước restart=8; job phục hồi RUNNING=True sau 26.53s; nến SOL sau restart khớp chính xác volume=2.5 (có)."
+    },
+    {
+      "id": "FT_LIVE_4",
+      "mode": "LIVE_DOCKER_REDPANDA_FLINK",
+      "scenario": "Dừng (docker stop) & khởi động lại (docker start) Redpanda broker sống",
+      "passed": true,
+      "recovery_s": 11.12,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "Redpanda healthy lại sau 2.11s (tổng thời gian kiểm thử phục hồi end-to-end 11.12s); Flink tự kết nối lại và xuất chính xác nến XRP volume=100."
+    },
+    {
+      "id": "FT_LIVE_5",
+      "mode": "LIVE_DOCKER_REDPANDA_FLINK",
+      "scenario": "Toàn vẹn dữ liệu SQLite WAL & chống trùng PK sau toàn bộ sự cố phục hồi",
+      "passed": true,
+      "recovery_s": 0.094,
+      "lost": 0,
+      "duplicates": 0,
+      "detail": "PRAGMA integrity_check='ok', lưu chính xác 4 nến duy nhất sau phát lại trùng lặp 2 lần (0 bản ghi trùng PK)."
+    }
+  ]
+}

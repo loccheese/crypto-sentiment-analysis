@@ -1,0 +1,45 @@
+{
+  "generated_at_utc": "2026-12-22 03:29:27 UTC",
+  "status": "executed_exploratory",
+  "n_total": 83,
+  "n_train": 58,
+  "n_test": 25,
+  "train_period": "2026-12-13T07:07:00Z -> 2026-12-20T06:34:21Z",
+  "test_period": "2026-12-20T09:05:00Z -> 2026-12-21T15:57:35Z",
+  "test_up_rate": 0.4,
+  "caveat": "Cỡ mẫu tập kiểm tra độc lập nhỏ (< 30 sự kiện), kết quả chỉ mang tính thăm dò kiểm chứng quy trình đối chứng có/không có sentiment theo thời gian.",
+  "models": [
+    {
+      "model": "0. Baseline (Lớp phổ biến nhất)",
+      "features": "pre_ret_5m, pre_ret_15m, pre_ret_30m, pre_abs_ret_15m, pre_vol_15m_log",
+      "accuracy": 0.4,
+      "balanced_accuracy": 0.5,
+      "f1": 0.5714,
+      "roc_auc": 0.5
+    },
+    {
+      "model": "1. Logistic Regression A (Giá + Khối lượng)",
+      "features": "pre_ret_5m, pre_ret_15m, pre_ret_30m, pre_abs_ret_15m, pre_vol_15m_log",
+      "accuracy": 0.44,
+      "balanced_accuracy": 0.5,
+      "f1": 0.5333,
+      "roc_auc": 0.5533
+    },
+    {
+      "model": "2. Logistic Regression B (Giá + KL + Sentiment)",
+      "features": "pre_ret_5m, pre_ret_15m, pre_ret_30m, pre_abs_ret_15m, pre_vol_15m_log, net_sentiment, confidence, p_positive, p_negative",
+      "accuracy": 0.52,
+      "balanced_accuracy": 0.55,
+      "f1": 0.5385,
+      "roc_auc": 0.5067
+    },
+    {
+      "model": "3. Random Forest (Giá + KL + Sentiment)",
+      "features": "pre_ret_5m, pre_ret_15m, pre_ret_30m, pre_abs_ret_15m, pre_vol_15m_log, net_sentiment, confidence, p_positive, p_negative",
+      "accuracy": 0.44,
+      "balanced_accuracy": 0.4667,
+      "f1": 0.4615,
+      "roc_auc": 0.48
+    }
+  ]
+}
