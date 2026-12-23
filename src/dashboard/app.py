@@ -309,8 +309,10 @@ def _cached_event_study_df(db_mtime: float, min_conf_val: float, text_verified_v
 # ========================== TAB 3: EVENT STUDY ==========================
 with tab_event:
     st.caption(
-        "Dùng chung 100% hàm ghép giá zero-look-ahead (`src/analytics/alignment.py`: chỉ chọn nến 1 phút đã đóng `candle_end <= published_at + h`, loại nến vắt qua `t₀` khỏi Volume Ratio ±15m). "
-        "Chỉ trình bày mối liên hệ thống kê quan sát được, **không suy diễn nhân quả**."
+        "Tất cả dữ liệu giá được ghép theo cùng một nguyên tắc, chỉ sử dụng nến 1 phút đã đóng tại thời điểm công bố dữ liệu và thời điểm kiểm tra. "
+        "Các nến kéo dài qua thời điểm công bố bị loại khỏi phép tính Volume Ratio trong khoảng ±15 phút. "
+        "Cách xử lý này giúp tránh sử dụng dữ liệu chưa xuất hiện tại thời điểm phân tích (zero-look-ahead).\n\n"
+        "Kết quả chỉ phản ánh mối liên hệ thống kê quan sát được, không khẳng định quan hệ nhân quả."
     )
     if not q.DEFAULT_DB.exists():
         st.warning(f"Chưa tìm thấy `{q.DEFAULT_DB}`.")
@@ -318,7 +320,7 @@ with tab_event:
         db_mtime = q.DEFAULT_DB.stat().st_mtime
         events_df = _cached_event_study_df(db_mtime, float(min_conf), bool(text_verified_only))
 
-        st.subheader("1. Soi chi tiết từng sự kiện tin tức (`-30 phút` đến `+60 phút` quanh $t_0$)")
+        st.subheader("1. Phân tích diễn biến giá quanh thời điểm tin tức được công bố (từ 30 phút trước đến 60 phút sau)")
         if events_df.empty:
             st.info("Chưa có sự kiện tin tức nào khớp nến gốc `P₀` theo quy tắc zero-look-ahead.")
         else:
@@ -376,7 +378,7 @@ with tab_event:
                 st.dataframe(pd.DataFrame(diag_rows), use_container_width=True, hide_index=True)
 
         st.divider()
-        st.subheader("2. Tổng hợp Event Study toàn mẫu (RQ1–RQ5 & Đường CAR [-30m, +60m])")
+        st.subheader("2. Tổng hợp kết quả nghiên cứu sự kiện trên toàn bộ mẫu (RQ1–RQ5 và diễn biến CAR từ -30 đến +60 phút)")
         c_h1, c_h2 = st.columns([1, 1])
         with c_h1:
             horizon_min = st.radio("Mốc lợi suất trên biểu đồ phân tán", [5, 15, 30, 60], format_func=lambda m: f"+{m} phút", index=1, horizontal=True)
