@@ -1,0 +1,212 @@
+{
+  "generated_at_utc": "2026-12-22 18:14:04 UTC",
+  "newey_west_lags": 24,
+  "results": {
+    "60m": {
+      "diebold_mariano": [
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "statistic": 2.069,
+          "p_value": 0.03978,
+          "time_steps": 202,
+          "p_holm": 0.1193
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "statistic": 9.064,
+          "p_value": 0.0,
+          "time_steps": 202,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR + news",
+          "old": "HAR",
+          "statistic": -0.649,
+          "p_value": 0.51683,
+          "time_steps": 202,
+          "p_holm": 0.8492
+        }
+      ],
+      "unseen_period": {
+        "start": "2026-12-21 16:00:00+00:00",
+        "end": "2026-12-22 17:00:00+00:00",
+        "rows": 130,
+        "mse_reduction_vs_coin_average": 0.1321,
+        "mse_reduction_vs_last_candle": 0.403
+      },
+      "coefficients": {
+        "vol_1": {
+          "coef": 0.2691,
+          "p_value": 0.0
+        },
+        "vol_6": {
+          "coef": 0.3373,
+          "p_value": 0.001
+        },
+        "vol_24": {
+          "coef": 0.2887,
+          "p_value": 0.0047
+        },
+        "news_count": {
+          "coef": 0.0575,
+          "p_value": 0.1348
+        },
+        "news_sentiment": {
+          "coef": 0.0805,
+          "p_value": 0.0271
+        }
+      },
+      "news_joint_p_value": 0.0471,
+      "calibration": {
+        "intercept": 0.952,
+        "slope": 0.764,
+        "p_value_perfect": 0.0
+      },
+      "residual_autocorrelation_p": {
+        "BTC": 0.5472,
+        "ETH": 0.2806,
+        "HYPE": 0.9607,
+        "SOL": 0.5369,
+        "XRP": 0.7657
+      },
+      "variants": [
+        {
+          "variant": "HAR",
+          "train_cv_mse": 0.2223,
+          "test_r2": 0.1809,
+          "unseen_r2": 0.1321
+        },
+        {
+          "variant": "HAR + hour of day",
+          "train_cv_mse": 0.2197,
+          "test_r2": 0.194,
+          "unseen_r2": 0.0384
+        },
+        {
+          "variant": "HAR + market",
+          "train_cv_mse": 0.219,
+          "test_r2": 0.1842,
+          "unseen_r2": 0.1292
+        },
+        {
+          "variant": "HAR + hour + market",
+          "train_cv_mse": 0.2174,
+          "test_r2": 0.1966,
+          "unseen_r2": 0.0441
+        },
+        {
+          "variant": "GBDT, basic inputs",
+          "train_cv_mse": 0.2369,
+          "test_r2": 0.1979,
+          "unseen_r2": 0.1289
+        }
+      ],
+      "best_on_training_data": "HAR + hour + market"
+    },
+    "15m": {
+      "diebold_mariano": [
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "statistic": 2.992,
+          "p_value": 0.00316,
+          "time_steps": 179,
+          "p_holm": 0.0126
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "statistic": 5.631,
+          "p_value": 0.0,
+          "time_steps": 179,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR + news",
+          "old": "HAR",
+          "statistic": 0.8,
+          "p_value": 0.42459,
+          "time_steps": 179,
+          "p_holm": 0.8492
+        }
+      ],
+      "unseen_period": {
+        "start": "2026-12-21 16:30:00+00:00",
+        "end": "2026-12-22 17:45:00+00:00",
+        "rows": 510,
+        "mse_reduction_vs_coin_average": 0.0663,
+        "mse_reduction_vs_last_candle": 0.4064
+      },
+      "coefficients": {
+        "vol_1": {
+          "coef": 0.2104,
+          "p_value": 0.0
+        },
+        "vol_6": {
+          "coef": 0.3674,
+          "p_value": 0.0003
+        },
+        "vol_24": {
+          "coef": 0.0998,
+          "p_value": 0.43
+        },
+        "news_count": {
+          "coef": 0.0584,
+          "p_value": 0.0397
+        },
+        "news_sentiment": {
+          "coef": 0.0031,
+          "p_value": 0.9077
+        }
+      },
+      "news_joint_p_value": 0.0791,
+      "calibration": {
+        "intercept": 0.233,
+        "slope": 0.906,
+        "p_value_perfect": 0.0401
+      },
+      "residual_autocorrelation_p": {
+        "BTC": 0.2414,
+        "ETH": 0.6523,
+        "HYPE": 0.1839,
+        "SOL": 0.3959,
+        "XRP": 0.5889
+      },
+      "variants": [
+        {
+          "variant": "HAR",
+          "train_cv_mse": 0.2204,
+          "test_r2": 0.2498,
+          "unseen_r2": 0.0663
+        },
+        {
+          "variant": "HAR + hour of day",
+          "train_cv_mse": 0.2531,
+          "test_r2": 0.2749,
+          "unseen_r2": 0.0498
+        },
+        {
+          "variant": "HAR + market",
+          "train_cv_mse": 0.2161,
+          "test_r2": 0.2521,
+          "unseen_r2": 0.056
+        },
+        {
+          "variant": "HAR + hour + market",
+          "train_cv_mse": 0.2497,
+          "test_r2": 0.2758,
+          "unseen_r2": 0.0467
+        },
+        {
+          "variant": "GBDT, basic inputs",
+          "train_cv_mse": 0.2478,
+          "test_r2": 0.2298,
+          "unseen_r2": -0.0256
+        }
+      ],
+      "best_on_training_data": "HAR + market"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "generated_at_utc": "2026-12-22 18:11:11 UTC",
+  "news_end_utc": "2026-12-21 16:44:07.918063+00:00",
+  "results": {
+    "60m": {
+      "interval_minutes": 60,
+      "rows": 3350,
+      "train": 2340,
+      "test": 1010,
+      "train_start": "2026-11-23 18:00:00+00:00",
+      "test_start": "2026-12-13 06:00:00+00:00",
+      "test_end": "2026-12-21 15:00:00+00:00",
+      "test_rows_with_news": 330,
+      "models": [
+        {
+          "model": "Coin average",
+          "mae": 0.4278,
+          "rmse": 0.5249,
+          "r2_vs_coin_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4676,
+          "rmse": 0.5877,
+          "r2_vs_coin_average": -0.2537
+        },
+        {
+          "model": "HAR",
+          "mae": 0.3762,
+          "rmse": 0.475,
+          "r2_vs_coin_average": 0.1809
+        },
+        {
+          "model": "HAR + news",
+          "mae": 0.3777,
+          "rmse": 0.4754,
+          "r2_vs_coin_average": 0.1795
+        }
+      ],
+      "comparisons": [
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "mse_reduction": 0.1809,
+          "ci95": [
+            0.0552,
+            0.3036
+          ],
+          "blocks": 34,
+          "clear_improvement": true
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "mse_reduction": 0.3467,
+          "ci95": [
+            0.2942,
+            0.3971
+          ],
+          "blocks": 34,
+          "clear_improvement": true
+        },
+        {
+          "new": "HAR + news",
+          "old": "HAR",
+          "mse_reduction": -0.0017,
+          "ci95": [
+            -0.0101,
+            0.0058
+          ],
+          "blocks": 34,
+          "clear_improvement": false
+        }
+      ],
+      "r2_on_training_data": {
+        "HAR": 0.4296,
+        "HAR + news": 0.4312
+      },
+      "har_coefficients": {
+        "vol_1": 0.2708,
+        "vol_6": 0.3429,
+        "vol_24": 0.2842
+      },
+      "har_news_coefficients": {
+        "vol_1": 0.2691,
+        "vol_6": 0.3373,
+        "vol_24": 0.2887,
+        "news_count": 0.0575,
+        "news_sentiment": 0.0805
+      }
+    },
+    "15m": {
+      "interval_minutes": 15,
+      "rows": 2970,
+      "train": 2075,
+      "test": 895,
+      "train_start": "2026-12-15 12:00:00+00:00",
+      "test_start": "2026-12-19 19:45:00+00:00",
+      "test_end": "2026-12-21 16:15:00+00:00",
+      "test_rows_with_news": 292,
+      "models": [
+        {
+          "model": "Coin average",
+          "mae": 0.4686,
+          "rmse": 0.5737,
+          "r2_vs_coin_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4714,
+          "rmse": 0.6301,
+          "r2_vs_coin_average": -0.206
+        },
+        {
+          "model": "HAR",
+          "mae": 0.385,
+          "rmse": 0.4969,
+          "r2_vs_coin_average": 0.2498
+        },
+        {
+          "model": "HAR + news",
+          "mae": 0.3832,
+          "rmse": 0.496,
+          "r2_vs_coin_average": 0.2527
+        }
+      ],
+      "comparisons": [
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "mse_reduction": 0.2498,
+          "ci95": [
+            0.0843,
+            0.4175
+          ],
+          "blocks": 8,
+          "clear_improvement": true
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "mse_reduction": 0.3779,
+          "ci95": [
+            0.3076,
+            0.4238
+          ],
+          "blocks": 8,
+          "clear_improvement": true
+        },
+        {
+          "new": "HAR + news",
+          "old": "HAR",
+          "mse_reduction": 0.0038,
+          "ci95": [
+            -0.0047,
+            0.016
+          ],
+          "blocks": 8,
+          "clear_improvement": false
+        }
+      ],
+      "r2_on_training_data": {
+        "HAR": 0.1881,
+        "HAR + news": 0.1906
+      },
+      "har_coefficients": {
+        "vol_1": 0.2129,
+        "vol_6": 0.375,
+        "vol_24": 0.0903
+      },
+      "har_news_coefficients": {
+        "vol_1": 0.2104,
+        "vol_6": 0.3674,
+        "vol_24": 0.0998,
+        "news_count": 0.0584,
+        "news_sentiment": 0.0031
+      }
+    }
+  }
+}

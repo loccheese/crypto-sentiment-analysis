@@ -1,4 +1,4 @@
-"""Read-only SQLite queries, shared zero-look-ahead Event Study alignment, and Plotly builders for 4-Tab Dashboard."""
+"""Read-only SQLite queries, shared zero-look-ahead Event Study alignment, and Plotly builders for 5-Tab Dashboard."""
 from datetime import datetime, timedelta, timezone
 import json
 import os
@@ -15,6 +15,8 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 if str(ROOT / "src" / "news_collector") not in sys.path:
     sys.path.insert(0, str(ROOT / "src" / "news_collector"))
+if str(ROOT / "src" / "price_collector") not in sys.path:
+    sys.path.append(str(ROOT / "src" / "price_collector"))
 
 from analytics.alignment import (
     COINS as ALIGN_COINS,
@@ -23,7 +25,9 @@ from analytics.alignment import (
     load_candle_index_from_conn,
     parse_utc,
 )
+from analytics import volatility
 import collect as news_collect
+import backfill_ohlc
 
 DEFAULT_DB = Path(os.getenv("SQLITE_DB_PATH", str(ROOT / "data" / "app.db")))
 EVIDENCE_DIR = ROOT / "docs" / "evidence"
@@ -719,6 +723,46 @@ def fetch_signal(conn, symbol, as_of=None):
         as_of = parse_utc(latest) + timedelta(minutes=1)
     candles = fetch_candles(conn, symbol, timeframe="15m", lookback_minutes=420, now_utc=as_of)
     return as_of, compute_signal(candles, fetch_news(conn, symbol, now_utc=as_of), as_of)
+
+
+def fetch_hourly_candles():
+    """The last 720 closed 1h candles per coin from Kraken, or the saved ones when Kraken cannot be reached. Returns (candles, live).
+
+    SQLite cannot feed this forecast: it needs unbroken 24h windows, and the 1m candles there have gaps between sessions.
+    """
+    try:
+        candles = pd.DataFrame([r for coin, pair in backfill_ohlc.PAIRS for r in backfill_ohlc.fetch_pair_ohlc(coin, pair, interval=60)])
+        live = True
+    except (OSError, RuntimeError, ValueError):
+        candles, live = pd.read_csv(EVIDENCE_DIR / "har_candles_60m.csv"), False
+    candles["start"] = pd.to_datetime(candles["minute_start_utc"], utc=True)
+    return candles.astype({c: float for c in ("open", "high", "low", "close")}), live
+
+
+def forecast_volatility(candles):
+    """HAR-GBDT trained on January-September 2026, applied to every hour of `candles`. None when the training file is missing."""
+    path = EVIDENCE_DIR / "har_training_60m.csv.gz"
+    if not path.exists():
+        return None
+    history = pd.read_csv(path)
+    history["start"] = pd.to_datetime(history["ts"], unit="s", utc=True)
+    return volatility.forecast_recent(history, candles)
+
+
+def build_volatility_figure(forecast_df, symbol):
+    d = forecast_df[forecast_df["symbol"] == symbol].tail(24 * 7 + 1)
+    x = d["start"].dt.tz_convert(VN_TZ)
+    fig = go.Figure([
+        go.Scatter(x=x, y=d["actual"], name="Thực tế", mode="lines", line={"color": "#94a3b8", "width": 1.5}, hovertemplate="%{y:.2f}%"),
+        go.Scatter(x=x, y=d["forecast"], name="HAR-GBDT dự báo", mode="lines", line={"color": COIN_COLORS[symbol], "width": 2.5}, hovertemplate="%{y:.2f}%"),
+        go.Scatter(x=x.tail(1), y=d["forecast"].tail(1), name="Giờ tới", mode="markers", marker={"color": "#dc2626", "size": 11}, hovertemplate="%{y:.2f}%"),
+    ])
+    fig.update_layout(
+        height=380, template="plotly_white", hovermode="x unified", margin={"l": 40, "r": 25, "t": 40, "b": 35},
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1},
+        yaxis={"title": "Biên độ cao–thấp trong 1 giờ (%)", "rangemode": "tozero"},
+    )
+    return fig
 
 
 def build_price_volume_figure(candles_df, news_df, symbol, timeframe="1m", sentiment_bucket_min=60):

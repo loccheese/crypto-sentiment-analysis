@@ -1,0 +1,75 @@
+{
+  "training_data": "ExponentialScience/DLT-Sentiment-News",
+  "license": "CC-BY-NC-4.0",
+  "train_articles": 3000,
+  "epochs": 2,
+  "learning_rate": 2e-05,
+  "batch_size": 16,
+  "max_length": 128,
+  "seed": 2026,
+  "device": "cpu",
+  "results": {
+    "LedgerBERT-Market-Sentiment": {
+      "old_50": {
+        "correct": 19,
+        "total": 50,
+        "accuracy": 0.38,
+        "macro_f1": 0.353
+      },
+      "agreed_104": {
+        "correct": 47,
+        "total": 104,
+        "accuracy": 0.4519,
+        "macro_f1": 0.4608
+      },
+      "mcnemar_vs_production": {
+        "both_correct": 33,
+        "a_correct_b_wrong": 14,
+        "a_wrong_b_correct": 30,
+        "both_wrong": 27,
+        "discordant_total": 44,
+        "mcnemar_chi2_cc": 5.1136,
+        "p_exact": 0.022629,
+        "significant_5pct": true
+      }
+    },
+    "FinBERT (production)": {
+      "old_50": {
+        "correct": 40,
+        "total": 50,
+        "accuracy": 0.8,
+        "macro_f1": 0.8032
+      },
+      "agreed_104": {
+        "correct": 63,
+        "total": 104,
+        "accuracy": 0.6058,
+        "macro_f1": 0.6057
+      }
+    },
+    "FinBERT fine-tuned on crypto news": {
+      "old_50": {
+        "correct": 25,
+        "total": 50,
+        "accuracy": 0.5,
+        "macro_f1": 0.4921
+      },
+      "agreed_104": {
+        "correct": 47,
+        "total": 104,
+        "accuracy": 0.4519,
+        "macro_f1": 0.4569
+      },
+      "mcnemar_vs_production": {
+        "both_correct": 37,
+        "a_correct_b_wrong": 10,
+        "a_wrong_b_correct": 26,
+        "both_wrong": 31,
+        "discordant_total": 36,
+        "mcnemar_chi2_cc": 6.25,
+        "p_exact": 0.011331,
+        "significant_5pct": true
+      }
+    }
+  }
+}

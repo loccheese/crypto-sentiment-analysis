@@ -1,10 +1,11 @@
-"""4-Tab Streamlit + Plotly Dashboard reading SQLite in strict read-only mode.
+"""5-Tab Streamlit + Plotly Dashboard reading SQLite in strict read-only mode.
 
 Tabs:
   1. Market Overview    — 5-coin overview table, quick coin switcher, 6 candle timeframes, 3-tier chart & alerts
-  2. News & Sentiment   — Cross-coin Weighted Index, 6-source bias, 4-model benchmark summary & filterable news feed
+  2. News & Sentiment   — Cross-coin Weighted Index, 6-source bias & filterable news feed
   3. Event Study        — Single-article [-30m, +60m] inspector (t0 + matched closed candles) & aggregate CAR / scatter
   4. System Monitoring  — DB row counts, 6-stage latency telemetry, load benchmark & fault-tolerance verification
+  5. Volatility Forecast — HAR-GBDT forecast of the next hour's high-low range (1h candles straight from Kraken)
 
 Run from repo root:
     .venv\\Scripts\\python -m streamlit run src/dashboard/app.py
@@ -85,11 +86,12 @@ with st.sidebar:
     st.caption(f"SQLite Read-Only (`mode=ro`):\n`{q.DEFAULT_DB}`")
 
 
-tab_market, tab_news, tab_event, tab_sys = st.tabs([
+tab_market, tab_news, tab_event, tab_sys, tab_vol = st.tabs([
     "📈 Market Overview",
     "📰 News & Sentiment",
     "🔬 Event Study",
     "⚙️ System Monitoring",
+    "🌊 Volatility Forecast",
 ])
 
 
@@ -232,44 +234,13 @@ with tab_news:
             use_container_width=True, hide_index=True,
         )
 
-        col_src, col_bench = st.columns([3, 2])
-        with col_src:
-            st.subheader("2. Sắc thái theo 6 nguồn báo chí RSS")
-            if source_df.empty:
-                st.info("Chưa có dữ liệu nguồn báo chí khớp bộ lọc.")
-            else:
-                st.plotly_chart(q.build_source_bias_figure(source_df), use_container_width=True)
-        with col_bench:
-            st.subheader("3. Đối chứng 4 mô hình Sentiment")
-            nv13 = q.load_json_evidence("nv13_sentiment_benchmark.json")
-            if nv13 and nv13.get("models"):
-                bdf = pd.DataFrame([
-                    {
-                        "Mô hình": m["name"],
-                        "Accuracy": f"{m['accuracy']:.1%}",
-                        "Macro-F1": f"{m['macro_f1']:.3f}",
-                        "Tốc độ": f"{m['latency_mean_ms']:.1f} ms/bài",
-                    }
-                    for m in nv13["models"]
-                ])
-                st.dataframe(bdf, use_container_width=True, hide_index=True)
-                st.caption(f"Đánh giá có kiểm soát trên {nv13['total_articles']} bài báo RSS thật ({nv13['articles_with_summary']} bài có tóm tắt gốc).")
-                nv13_st = q.load_json_evidence("nv13_sentiment_stats_audit.json")
-                if nv13_st and nv13_st.get("mcnemar_paired_tests"):
-                    mc_df = pd.DataFrame([
-                        {
-                            "So sánh với FinBERT (h+s)": m["model_b"],
-                            "b / c": f"{m['a_correct_b_wrong']} / {m['a_wrong_b_correct']}",
-                            "p McNemar": f"{m['p_exact']:.5f}",
-                            "Ý nghĩa 5%": "Có" if m["significant_5pct"] else "Chưa",
-                        }
-                        for m in nv13_st["mcnemar_paired_tests"]
-                    ])
-                    st.dataframe(mc_df, use_container_width=True, hide_index=True)
-            else:
-                st.info("Chưa chạy `experiments/eval_sentiment.py`.")
+        st.subheader("2. Sắc thái theo 6 nguồn báo chí RSS")
+        if source_df.empty:
+            st.info("Chưa có dữ liệu nguồn báo chí khớp bộ lọc.")
+        else:
+            st.plotly_chart(q.build_source_bias_figure(source_df), use_container_width=True)
 
-        st.subheader(f"4. Danh sách tin tức ({news_coin} — {len(feed_df)} bài khớp bộ lọc)")
+        st.subheader(f"3. Danh sách tin tức ({news_coin} — {len(feed_df)} bài khớp bộ lọc)")
         if feed_df.empty:
             st.info("Chưa có tin khớp bộ lọc trong khoảng thời gian đã chọn — **thiếu dữ liệu** (không gán trung lập).")
         else:
@@ -512,3 +483,70 @@ def render_system_monitoring():
 
 with tab_sys:
     render_system_monitoring()
+
+
+# ========================== TAB 5: VOLATILITY FORECAST ==========================
+@st.cache_data(ttl=300, show_spinner="Đang lấy nến 1 giờ và chạy HAR-GBDT…")
+def _cached_volatility_forecast():
+    candles, live = q.fetch_hourly_candles()
+    return q.forecast_volatility(candles), live
+
+
+LEVEL_TEXT = {"low": "🟢 Êm", "normal": "🟡 Bình thường", "high": "🔴 Mạnh"}
+
+
+@st.fragment(run_every=300)
+def render_volatility_forecast():
+    forecast_df, live = _cached_volatility_forecast()
+    if forecast_df is None or forecast_df.empty:
+        st.warning("Chưa có dữ liệu huấn luyện. Hãy chạy `experiments/har_history.py`.")
+        return
+    next_start = forecast_df["start"].max()
+    window = f"{next_start.tz_convert(q.VN_TZ):%H:%M} – {next_start.tz_convert(q.VN_TZ) + pd.Timedelta(hours=1):%H:%M ngày %d/%m/%Y}"
+    st.subheader(f"1. Dự báo mức rung giá trong khung {window} (giờ Việt Nam)")
+    if live:
+        st.caption("Nến 1 giờ lấy trực tiếp từ Kraken, tự cập nhật mỗi 5 phút. Mô hình dự báo giá rung **mạnh hay nhẹ**, không dự báo tăng hay giảm.")
+    else:
+        st.warning("Không kết nối được Kraken nên đang dùng nến đã lưu. Đây là dự báo cho khung giờ ghi ở trên, không phải giờ hiện tại.")
+    newest = forecast_df[forecast_df["start"] == next_start].set_index("symbol")
+    st.dataframe(
+        pd.DataFrame([
+            {"Coin": coin, "Mức rung": "Thiếu dữ liệu"} if coin not in newest.index else {
+                "Coin": coin, "Mức rung": LEVEL_TEXT[newest.at[coin, "level"]],
+                "Biên độ dự báo": f"{newest.at[coin, 'forecast']:.2f}%",
+                "Giờ vừa rồi": f"{newest.at[coin, 'last']:.2f}%",
+                "Điển hình 24 giờ qua": f"{newest.at[coin, 'last_24']:.2f}%",
+            }
+            for coin in q.COINS
+        ]),
+        use_container_width=True, hide_index=True,
+    )
+    st.caption("Biên độ = giá cao nhất so với giá thấp nhất trong 1 giờ. Êm / Bình thường / Mạnh: so với ba nhóm bằng nhau trong lịch sử 01–09/2026 của chính coin đó.")
+
+    st.subheader("2. Dự báo so với thực tế, 7 ngày gần nhất")
+    coin = st.segmented_control("Chọn coin", options=q.COINS, default="BTC", selection_mode="single", key="vol_coin") or "BTC"
+    st.plotly_chart(q.build_volatility_figure(forecast_df, coin), use_container_width=True)
+    st.caption("Mô hình chỉ học dữ liệu đến hết 30/09/2026, nên mọi điểm trên hình đều là dự báo cho giai đoạn nó chưa thấy. Mô hình bám mức rung chung và thường đoán thấp hơn ở những cú rung đột ngột.")
+
+    result = (q.load_json_evidence("har_history.json") or {}).get("results", {}).get("60m")
+    if result:
+        st.subheader("3. HAR-GBDT tốt hơn các cách khác bao nhiêu?")
+        names = {"Same as last candle": "Lặp lại nến vừa rồi", "Average of last 6 candles": "Trung bình 6 nến gần nhất", "HAR": "HAR gốc",
+                 "Linear, same inputs as HAR-GBDT": "Hồi quy tuyến tính, cùng đầu vào"}
+        st.dataframe(
+            pd.DataFrame([
+                {"So với": names[c["old"]], "Giảm sai số bình phương": f"{c['mse_reduction']:.1%}",
+                 "p (Diebold–Mariano, Holm)": "< 0,001" if c["p_holm"] < 0.001 else f"{c['p_holm']:.3f}".replace(".", ",")}
+                for c in result["test_comparisons"] if c["new"] == result["main_model"] and c["old"] in names
+            ]),
+            use_container_width=True, hide_index=True,
+        )
+        news = min(c["p_holm"] for c in result["news_check"]["comparisons"])
+        st.caption(
+            f"Kiểm tra trên {result['rows']['test']:,} quan sát từ 01/07 đến 30/09/2026. "
+            + ("Thêm cảm xúc tin tức chưa cho thấy cải thiện có ý nghĩa thống kê." if news >= 0.05 else "")
+        )
+
+
+with tab_vol:
+    render_volatility_forecast()

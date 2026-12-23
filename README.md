@@ -1,6 +1,6 @@
 # Crypto Sentiment Analysis
 
-Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và trực quan hóa 4 Tab trên **Streamlit + Plotly**.
+Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và dự báo mức biến động giá bằng **HAR-GBDT** (`src/analytics/volatility.py`) và trực quan hóa 5 Tab trên **Streamlit + Plotly**.
 
 ## 1. Cài đặt môi trường tái lập (`.venv`)
 
@@ -61,21 +61,22 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python src/sqlite_writer/writer.py            # hoặc --from-files khi chạy offline
 ```
 
-### Bước 4 — Mở Dashboard Streamlit 4 Tab (chỉ đọc SQLite, giờ Việt Nam UTC+7)
+### Bước 4 — Mở Dashboard Streamlit 5 Tab (chỉ đọc SQLite, giờ Việt Nam UTC+7)
 ```powershell
 .venv\Scripts\python -m streamlit run src/dashboard/app.py
 ```
 - Dashboard UI: http://localhost:8501
   - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 6 khung nến (`1s/5s/1m/5m/15m/1h`), biểu đồ 3 tầng Candlestick + Volume + Sentiment và cảnh báo tự động.
-  - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin, phân tích thiên hướng 6 nguồn báo RSS và đánh giá 4 mô hình Sentiment.
+  - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin và phân tích thiên hướng 6 nguồn báo RSS.
   - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, đường dọc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
   - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.
+  - **Tab 5 — Volatility Forecast**: HAR-GBDT dự báo biên độ giá trong 1 giờ tới cho 5 coin, so với thực tế 7 ngày gần nhất. Tab này lấy nến 1 giờ trực tiếp từ Kraken, khi mất mạng thì dùng nến đã lưu.
 
 ---
 
 ## 4. Kiểm thử tự động & Thực nghiệm
 
-### Chạy trọn bộ 9 kịch bản Kiểm thử Đơn vị, Hợp đồng & Hồi quy
+### Chạy trọn bộ 10 kịch bản Kiểm thử Đơn vị, Hợp đồng & Hồi quy
 ```powershell
 .venv\Scripts\python tests/verify_contracts.py
 .venv\Scripts\python tests/test_news_collector.py
@@ -84,7 +85,8 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python tests/test_sentiment.py
 .venv\Scripts\python tests/test_sqlite_writer.py
 .venv\Scripts\python tests/test_alignment_regression.py   # hồi quy zero-look-ahead, straddling volume, AR_i, CAR
-.venv\Scripts\python tests/test_dashboard.py              # đọc chỉ đọc, 4 Tab & đối chiếu khớp 100% với price_impact.py
+.venv\Scripts\python tests/test_dashboard.py              # đọc chỉ đọc, 5 Tab & đối chiếu khớp 100% với price_impact.py
+.venv\Scripts\python tests/test_har.py                    # HAR không nhìn trộm tương lai, xử lý nến khuyết, kiểm định
 .venv\Scripts\python tests/test_experiments.py            # streaming audit, sentiment, event study, forecast control & Dual-Annotation Kappa
 ```
 
@@ -97,6 +99,9 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python experiments/eval_121_after_annotation.py --stage kappa     # tính Cohen's Kappa khi 2 thành viên điền xong
 .venv\Scripts\python experiments/eval_121_after_annotation.py --stage evaluate  # tự động đánh giá lại 4 mô hình sau hòa giải 121 bài
 .venv\Scripts\python experiments/price_impact.py                  # Event Study RQ1-RQ5, CAR [-30m,+60m], Bootstrap, Holm, độ nhạy
+.venv\Scripts\python experiments/har_volatility.py                # dự báo biến động bằng HAR, có và không có cảm xúc tin tức
+.venv\Scripts\python experiments/har_diagnostics.py               # kiểm định Diebold-Mariano, hiệu chuẩn, phần dư và biến thể của HAR
+.venv\Scripts\python experiments/har_history.py                   # HAR-GBDT so với HAR và các mốc đơn giản, trên 9 tháng nến Kraken (tự tải vào data/)
 .venv\Scripts\python experiments/forecast_control.py              # đối chứng mô hình phân loại chia theo thời gian (LogReg A/B, RF)
 .venv\Scripts\python experiments/audit_financial_study.py         # kiểm toán mất mẫu, selection bias, max_lag 30/60/120/300s, CAR/Beta & rò rỉ
 .venv\Scripts\python experiments/signal_backtest.py               # kiểm tra gợi ý tham khảo trên Dashboard bằng dữ liệu cũ

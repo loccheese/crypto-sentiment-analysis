@@ -1,4 +1,4 @@
-"""Unit & Cross-Check tests for 4-Tab Dashboard read-only queries, resampling, alerts, and Event Study parity."""
+"""Unit & Cross-Check tests for 5-Tab Dashboard read-only queries, resampling, alerts, and Event Study parity."""
 from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
@@ -186,6 +186,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assert q.compute_signal(bars(zigzag), good, as_of - timedelta(minutes=1)) is None
     assert q.compute_signal(bars(zigzag + [101]).drop(index=10), good, as_of + timedelta(minutes=15)) is None
     print("PASS reference signal votes, gaps, open candle and future news")
+
+    # Volatility tab: live candles when Kraken answers, saved candles when it does not
+    import backfill_ohlc
+    from unittest.mock import patch
+    saved = pd.read_csv(q.EVIDENCE_DIR / "har_candles_60m.csv")
+    answer = lambda coin, pair, interval: saved[saved["symbol"] == coin].astype(str).to_dict("records")
+    with patch.object(backfill_ohlc, "fetch_pair_ohlc", side_effect=answer):
+        candles, live = q.fetch_hourly_candles()
+    assert live and candles["high"].dtype == float
+    with patch.object(backfill_ohlc, "fetch_pair_ohlc", side_effect=OSError("offline")):
+        candles, live = q.fetch_hourly_candles()
+    assert not live
+    fc = q.forecast_volatility(candles)
+    last = fc[fc["start"] == candles["start"].max() + pd.Timedelta(hours=1)]
+    assert sorted(last["symbol"]) == sorted(q.COINS) and last["actual"].isna().all() and last["forecast"].between(0.01, 20).all()
+    assert len(q.build_volatility_figure(fc, "BTC").data) == 3
+    print("PASS Tab 5 Volatility Forecast with and without Kraken")
 
     # 8. Missing DB / disconnected state must fail gracefully without exceptions
     missing_db = Path(tmp) / "does_not_exist.db"

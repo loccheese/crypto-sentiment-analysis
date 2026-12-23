@@ -1,0 +1,620 @@
+{
+  "generated_at_utc": "2026-12-22 19:09:30 UTC",
+  "source": [
+    "https://assets.kraken.com/marketing/institutions/Kraken_OHLCVT_2026Q1.zip",
+    "https://assets.kraken.com/marketing/institutions/Kraken_OHLCVT_2026Q2.zip",
+    "https://assets.kraken.com/marketing/institutions/Kraken_OHLCVT_2026Q3.zip"
+  ],
+  "results": {
+    "15m": {
+      "news_check": {
+        "rows": {
+          "train": 2075,
+          "test": 895,
+          "test_rows_with_news": 292
+        },
+        "comparisons": [
+          {
+            "new": "correct errors, news",
+            "old": "correct errors, no news",
+            "mse_reduction": -0.0016,
+            "statistic": -1.842,
+            "p_value": 0.06713,
+            "time_steps": 179,
+            "p_holm": 0.2939
+          },
+          {
+            "new": "retrain trees, news",
+            "old": "retrain trees, no news",
+            "mse_reduction": 0.0021,
+            "statistic": 1.564,
+            "p_value": 0.11959,
+            "time_steps": 179,
+            "p_holm": 0.3588
+          }
+        ],
+        "all_rows_news_joint_p_value": 0.8121
+      },
+      "rows": {
+        "train": 83728,
+        "test": 44160,
+        "december": 1405
+      },
+      "periods": {
+        "train": [
+          "2026-01-01 06:00:00+00:00",
+          "2026-06-30 23:45:00+00:00"
+        ],
+        "test": [
+          "2026-07-01 00:00:00+00:00",
+          "2026-09-30 23:45:00+00:00"
+        ],
+        "december": [
+          "2026-12-19 19:45:00+00:00",
+          "2026-12-22 17:45:00+00:00"
+        ]
+      },
+      "train_cv_mse": {
+        "HAR": 0.22538,
+        "HAR + hour of day": 0.22168,
+        "HAR + market": 0.22468,
+        "HAR + hour + market": 0.22109,
+        "GBDT, basic inputs": 0.21733,
+        "Linear, same inputs as HAR-GBDT": 0.21743,
+        "HAR-GBDT": 0.20904
+      },
+      "cv_error_increase_without_group": {
+        "longer memory": 0.0027,
+        "same time on earlier days": 0.0029,
+        "recent returns": 0.0091,
+        "weekday": 0.0111
+      },
+      "main_model": "HAR-GBDT",
+      "train_and_test_error": {
+        "HAR": {
+          "train_mse": 0.2335,
+          "test_mse": 0.2084
+        },
+        "HAR-GBDT": {
+          "train_mse": 0.2057,
+          "test_mse": 0.1906
+        }
+      },
+      "test_models": [
+        {
+          "model": "Coin average",
+          "mae": 0.5457,
+          "mse_reduction_vs_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4281,
+          "mse_reduction_vs_average": 0.3749
+        },
+        {
+          "model": "Average of last 6 candles",
+          "mae": 0.371,
+          "mse_reduction_vs_average": 0.5242
+        },
+        {
+          "model": "HAR",
+          "mae": 0.3551,
+          "mse_reduction_vs_average": 0.5632
+        },
+        {
+          "model": "HAR, refitted every week",
+          "mae": 0.3546,
+          "mse_reduction_vs_average": 0.5638
+        },
+        {
+          "model": "Linear, same inputs as HAR-GBDT",
+          "mae": 0.3471,
+          "mse_reduction_vs_average": 0.5809
+        },
+        {
+          "model": "GBDT, basic inputs",
+          "mae": 0.3474,
+          "mse_reduction_vs_average": 0.5811
+        },
+        {
+          "model": "HAR-GBDT",
+          "mae": 0.3384,
+          "mse_reduction_vs_average": 0.6004
+        }
+      ],
+      "test_comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.6004,
+          "statistic": 15.653,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Same as last candle",
+          "mse_reduction": 0.3607,
+          "statistic": 42.615,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Average of last 6 candles",
+          "mse_reduction": 0.1601,
+          "statistic": 22.927,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR",
+          "mse_reduction": 0.085,
+          "statistic": 15.686,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR, refitted every week",
+          "mse_reduction": 0.0839,
+          "statistic": 15.323,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Linear, same inputs as HAR-GBDT",
+          "mse_reduction": 0.0465,
+          "statistic": 9.731,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "GBDT, basic inputs",
+          "mse_reduction": 0.0461,
+          "statistic": 16.115,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "mse_reduction": 0.5632,
+          "statistic": 14.445,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "mse_reduction": 0.3013,
+          "statistic": 39.384,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Average of last 6 candles",
+          "mse_reduction": 0.0821,
+          "statistic": 17.659,
+          "p_value": 0.0,
+          "time_steps": 8832,
+          "p_holm": 0.0
+        }
+      ],
+      "test_mse_reduction_per_coin": {
+        "BTC": {
+          "Average of last 6 candles": 0.1495,
+          "HAR": 0.0732
+        },
+        "ETH": {
+          "Average of last 6 candles": 0.1799,
+          "HAR": 0.0997
+        },
+        "HYPE": {
+          "Average of last 6 candles": 0.1432,
+          "HAR": 0.0736
+        },
+        "SOL": {
+          "Average of last 6 candles": 0.1659,
+          "HAR": 0.0903
+        },
+        "XRP": {
+          "Average of last 6 candles": 0.1627,
+          "HAR": 0.0895
+        }
+      },
+      "december_models": [
+        {
+          "model": "Average of recent days",
+          "mae": 0.4304,
+          "mse_reduction_vs_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4558,
+          "mse_reduction_vs_average": -0.2977
+        },
+        {
+          "model": "HAR, recent days",
+          "mae": 0.369,
+          "mse_reduction_vs_average": 0.2039
+        },
+        {
+          "model": "HAR, nine months",
+          "mae": 0.3624,
+          "mse_reduction_vs_average": 0.1937
+        },
+        {
+          "model": "HAR-GBDT, nine months",
+          "mae": 0.3456,
+          "mse_reduction_vs_average": 0.2619
+        }
+      ],
+      "december_comparisons": [
+        {
+          "new": "HAR, nine months",
+          "old": "Average of recent days",
+          "mse_reduction": 0.1937,
+          "statistic": 2.303,
+          "p_value": 0.02201,
+          "time_steps": 281,
+          "p_holm": 0.1981
+        },
+        {
+          "new": "HAR, nine months",
+          "old": "HAR, recent days",
+          "mse_reduction": -0.0129,
+          "statistic": -0.712,
+          "p_value": 0.47699,
+          "time_steps": 281,
+          "p_holm": 0.477
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "Average of recent days",
+          "mse_reduction": 0.2619,
+          "statistic": 2.903,
+          "p_value": 0.00399,
+          "time_steps": 281,
+          "p_holm": 0.0519
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "HAR, recent days",
+          "mse_reduction": 0.0728,
+          "statistic": 2.725,
+          "p_value": 0.00683,
+          "time_steps": 281,
+          "p_holm": 0.082
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "HAR, nine months",
+          "mse_reduction": 0.0846,
+          "statistic": 3.475,
+          "p_value": 0.00059,
+          "time_steps": 281,
+          "p_holm": 0.0083
+        }
+      ]
+    },
+    "60m": {
+      "news_check": {
+        "rows": {
+          "train": 2340,
+          "test": 1010,
+          "test_rows_with_news": 330
+        },
+        "comparisons": [
+          {
+            "new": "correct errors, news",
+            "old": "correct errors, no news",
+            "mse_reduction": -0.0072,
+            "statistic": -1.916,
+            "p_value": 0.05684,
+            "time_steps": 202,
+            "p_holm": 0.2939
+          },
+          {
+            "new": "retrain trees, news",
+            "old": "retrain trees, no news",
+            "mse_reduction": -0.0071,
+            "statistic": -1.484,
+            "p_value": 0.13937,
+            "time_steps": 202,
+            "p_holm": 0.3588
+          }
+        ],
+        "all_rows_news_joint_p_value": 0.3656
+      },
+      "rows": {
+        "train": 20937,
+        "test": 11040,
+        "december": 1140
+      },
+      "periods": {
+        "train": [
+          "2026-01-02 00:00:00+00:00",
+          "2026-06-30 23:00:00+00:00"
+        ],
+        "test": [
+          "2026-07-01 00:00:00+00:00",
+          "2026-09-30 23:00:00+00:00"
+        ],
+        "december": [
+          "2026-12-13 06:00:00+00:00",
+          "2026-12-22 17:00:00+00:00"
+        ]
+      },
+      "train_cv_mse": {
+        "HAR": 0.22241,
+        "HAR + hour of day": 0.21361,
+        "HAR + market": 0.22186,
+        "HAR + hour + market": 0.21342,
+        "GBDT, basic inputs": 0.21195,
+        "Linear, same inputs as HAR-GBDT": 0.21119,
+        "HAR-GBDT": 0.20592
+      },
+      "cv_error_increase_without_group": {
+        "longer memory": -0.0011,
+        "same time on earlier days": -0.0009,
+        "recent returns": 0.0026,
+        "weekday": 0.0373
+      },
+      "main_model": "HAR-GBDT",
+      "train_and_test_error": {
+        "HAR": {
+          "train_mse": 0.2234,
+          "test_mse": 0.2189
+        },
+        "HAR-GBDT": {
+          "train_mse": 0.1771,
+          "test_mse": 0.1928
+        }
+      },
+      "test_models": [
+        {
+          "model": "Coin average",
+          "mae": 0.5339,
+          "mse_reduction_vs_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4347,
+          "mse_reduction_vs_average": 0.3339
+        },
+        {
+          "model": "Average of last 6 candles",
+          "mae": 0.3974,
+          "mse_reduction_vs_average": 0.4391
+        },
+        {
+          "model": "HAR",
+          "mae": 0.3692,
+          "mse_reduction_vs_average": 0.5192
+        },
+        {
+          "model": "HAR, refitted every week",
+          "mae": 0.3688,
+          "mse_reduction_vs_average": 0.5194
+        },
+        {
+          "model": "Linear, same inputs as HAR-GBDT",
+          "mae": 0.3556,
+          "mse_reduction_vs_average": 0.5505
+        },
+        {
+          "model": "GBDT, basic inputs",
+          "mae": 0.3549,
+          "mse_reduction_vs_average": 0.5537
+        },
+        {
+          "model": "HAR-GBDT",
+          "mae": 0.345,
+          "mse_reduction_vs_average": 0.5765
+        }
+      ],
+      "test_comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5765,
+          "statistic": 8.232,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Same as last candle",
+          "mse_reduction": 0.3641,
+          "statistic": 23.209,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Average of last 6 candles",
+          "mse_reduction": 0.2449,
+          "statistic": 11.597,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR",
+          "mse_reduction": 0.119,
+          "statistic": 8.16,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR, refitted every week",
+          "mse_reduction": 0.1187,
+          "statistic": 8.047,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Linear, same inputs as HAR-GBDT",
+          "mse_reduction": 0.0577,
+          "statistic": 5.503,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "GBDT, basic inputs",
+          "mse_reduction": 0.051,
+          "statistic": 5.723,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Coin average",
+          "mse_reduction": 0.5192,
+          "statistic": 7.273,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Same as last candle",
+          "mse_reduction": 0.2782,
+          "statistic": 19.358,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR",
+          "old": "Average of last 6 candles",
+          "mse_reduction": 0.1429,
+          "statistic": 9.875,
+          "p_value": 0.0,
+          "time_steps": 2208,
+          "p_holm": 0.0
+        }
+      ],
+      "test_mse_reduction_per_coin": {
+        "BTC": {
+          "Average of last 6 candles": 0.2415,
+          "HAR": 0.1079
+        },
+        "ETH": {
+          "Average of last 6 candles": 0.2771,
+          "HAR": 0.1447
+        },
+        "HYPE": {
+          "Average of last 6 candles": 0.2094,
+          "HAR": 0.1092
+        },
+        "SOL": {
+          "Average of last 6 candles": 0.2464,
+          "HAR": 0.1185
+        },
+        "XRP": {
+          "Average of last 6 candles": 0.2404,
+          "HAR": 0.1112
+        }
+      },
+      "december_models": [
+        {
+          "model": "Average of recent days",
+          "mae": 0.4157,
+          "mse_reduction_vs_average": 0.0
+        },
+        {
+          "model": "Same as last candle",
+          "mae": 0.4595,
+          "mse_reduction_vs_average": -0.268
+        },
+        {
+          "model": "HAR, recent days",
+          "mae": 0.3669,
+          "mse_reduction_vs_average": 0.1775
+        },
+        {
+          "model": "HAR, nine months",
+          "mae": 0.3667,
+          "mse_reduction_vs_average": 0.1664
+        },
+        {
+          "model": "HAR-GBDT, nine months",
+          "mae": 0.3492,
+          "mse_reduction_vs_average": 0.2434
+        }
+      ],
+      "december_comparisons": [
+        {
+          "new": "HAR, nine months",
+          "old": "Average of recent days",
+          "mse_reduction": 0.1664,
+          "statistic": 1.979,
+          "p_value": 0.04898,
+          "time_steps": 228,
+          "p_holm": 0.2939
+        },
+        {
+          "new": "HAR, nine months",
+          "old": "HAR, recent days",
+          "mse_reduction": -0.0134,
+          "statistic": -2.184,
+          "p_value": 0.02997,
+          "time_steps": 228,
+          "p_holm": 0.2397
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "Average of recent days",
+          "mse_reduction": 0.2434,
+          "statistic": 2.604,
+          "p_value": 0.00982,
+          "time_steps": 228,
+          "p_holm": 0.1042
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "HAR, recent days",
+          "mse_reduction": 0.0802,
+          "statistic": 2.093,
+          "p_value": 0.03748,
+          "time_steps": 228,
+          "p_holm": 0.2624
+        },
+        {
+          "new": "HAR-GBDT, nine months",
+          "old": "HAR, nine months",
+          "mse_reduction": 0.0923,
+          "statistic": 2.617,
+          "p_value": 0.00947,
+          "time_steps": 228,
+          "p_holm": 0.1042
+        }
+      ]
+    }
+  }
+}
