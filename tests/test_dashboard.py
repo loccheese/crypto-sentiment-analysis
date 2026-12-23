@@ -78,6 +78,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert q.build_sentiment_timeline(df_news_hype, 60).empty
         print("PASS empty news window marked as missing data (never neutral or 0)")
 
+        assert q.format_price(47180.1) == "$47,180.10" and q.format_price(0.7666) == "$0.7666"
+
         # 4. Alerts detect stale data, price jump (+5.88% on 5m bar), and high-confidence news
         fresh = q.fetch_db_freshness(rconn, "BTC", "5m")
         alerts = q.detect_alerts(df_5m, df_news_btc, fresh, "BTC", "5m", now_utc=ref_now + timedelta(minutes=30))

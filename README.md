@@ -35,42 +35,47 @@ powershell -ExecutionPolicy Bypass -File scripts/start_streaming.ps1 -Offline
 
 *(Script tự động kiểm tra Flink REST API để tránh gửi trùng job `candles` đang `RUNNING`.)*
 
+Xong bước này là hệ thống đã chạy đủ, mở trình duyệt tại:
+
+- Redpanda Console: http://localhost:8080 (chỉ có ở chế độ Streaming)
+- Flink Web UI: http://localhost:8081 (chỉ có ở chế độ Streaming)
+- Dashboard UI: http://localhost:8501
+  - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 9 khung nến (`1d/4h/1h/30m/15m/5m/1m/5s/1s`), biểu đồ nến + khối lượng + sentiment, chỉ báo (EMA, SMA, Bollinger, VWAP, RSI, MACD), công cụ vẽ (đường ngang, xu hướng, Fibonacci) và cảnh báo tự động. Từ khung `1m` trở lên biểu đồ lấy nến đầy đủ từ Kraken, mất mạng thì dùng nến trong SQLite.
+  - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin và phân tích thiên hướng 6 nguồn báo RSS.
+  - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, mốc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
+  - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.
+  - **Tab 5 — Volatility Forecast**: HAR-GBDT dự báo biến động giá từ thời điểm hiện tại cho 7 khoảng (`1m/5m/15m/30m/1h/4h/1 ngày`). Nến lấy trực tiếp từ Kraken nên cần mạng.
+
 ---
 
-## 3. Chạy thủ công từng thành phần (Streaming: Redpanda + Flink)
+## 3. (Tùy chọn) Chạy thủ công từng thành phần
 
-### Bước 1 — Khởi động Redpanda & Apache Flink (yêu cầu Docker Desktop đang chạy)
+> **Đã chạy script ở mục 2 thì bỏ qua mục này.** Chỉ dùng khi muốn bật hoặc gỡ lỗi riêng từng thành phần. Không chạy song song với script để tránh ghi trùng dữ liệu. Riêng lệnh `backfill_ohlc.py --news-windows` ở mục 3.2 không có trong script, chỉ cần chạy thêm khi muốn bù giá quanh các tin cũ cho Event Study.
+
+### 3.1. Khởi động Redpanda & Apache Flink (yêu cầu Docker Desktop đang chạy)
 ```bash
 docker compose -f infra/docker-compose.yml up -d
 docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -f /opt/flink/jobs/candles.sql
 ```
-- Redpanda Console: http://localhost:8080
-- Flink Web UI: http://localhost:8081
 
-### Bước 2 — Thu thập dữ liệu giá & tin tức (ghi bền vững ra `data/*.jsonl`)
+### 3.2. Thu thập dữ liệu giá & tin tức (ghi bền vững ra `data/*.jsonl`)
 ```powershell
 .venv\Scripts\python src/news_collector/collect.py          # quét 15 RSS feeds mỗi 3 phút (--once để quét 1 lượt)
 .venv\Scripts\python src/price_collector/collect.py         # stream Kraken WS v2 (--seconds 60 để chạy thử)
 .venv\Scripts\python src/price_collector/backfill_ohlc.py --news-windows --all-history   # nạp 720 nến 1m gần nhất + cửa sổ [-35m, +65m] quanh mọi tin (bỏ --all-history thì chỉ lấy 10 ngày gần nhất)
 ```
 
-### Bước 3 — Đẩy luồng vào Redpanda, chấm điểm FinBERT & ghi SQLite
+### 3.3. Đẩy luồng vào Redpanda, chấm điểm FinBERT & ghi SQLite
 ```powershell
 .venv\Scripts\python src/shipper/ship.py
 .venv\Scripts\python src/sentiment/score.py                 # hoặc --from-file khi chạy offline
 .venv\Scripts\python src/sqlite_writer/writer.py            # hoặc --from-files khi chạy offline
 ```
 
-### Bước 4 — Mở Dashboard Streamlit 5 Tab (chỉ đọc SQLite, giờ Việt Nam UTC+7)
+### 3.4. Mở Dashboard
 ```powershell
 .venv\Scripts\python -m streamlit run src/dashboard/app.py
 ```
-- Dashboard UI: http://localhost:8501
-  - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 9 khung nến (`1d/4h/1h/30m/15m/5m/1m/5s/1s`), biểu đồ nến + khối lượng + sentiment, chỉ báo (EMA, SMA, Bollinger, VWAP, RSI, MACD), công cụ vẽ (đường ngang, xu hướng, Fibonacci) và cảnh báo tự động. Từ khung `1m` trở lên biểu đồ lấy nến đầy đủ từ Kraken, mất mạng thì dùng nến trong SQLite.
-  - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin và phân tích thiên hướng 6 nguồn báo RSS.
-  - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, đường dọc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
-  - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.
-  - **Tab 5 — Volatility Forecast**: HAR-GBDT dự báo biến động giá từ thời điểm hiện tại cho 7 khoảng (`1m/5m/15m/30m/1h/4h/1 ngày`). Nến lấy trực tiếp từ Kraken nên cần mạng.
 
 ---
 

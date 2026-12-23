@@ -167,7 +167,7 @@ def fetch_market_overview_table(conn, timeframe="1m", lookback_minutes=720, now_
     return pd.DataFrame(rows)
 
 
-def fetch_news(conn, symbol, lookback_minutes=1440, now_utc=None, limit=150):
+def fetch_news(conn, symbol, lookback_minutes=1440, now_utc=None, limit=1000):
     if conn is None:
         return pd.DataFrame()
     now_dt = now_utc or datetime.now(timezone.utc)
@@ -435,6 +435,10 @@ def chart_time(ts):
 
 def _points(times, **columns):
     return pd.DataFrame({"time": times, **columns}).dropna().to_dict("records")
+
+
+def format_price(price):
+    return f"${price:,.{2 if price >= 50 else 4}f}"
 
 
 def _candle_series(candles_df, symbol):

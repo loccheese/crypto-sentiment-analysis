@@ -3,21 +3,20 @@
 <style>
   body { margin: 0; font: 12px -apple-system, "Segoe UI", Roboto, sans-serif; }
   #chart { width: 100%; }
+  #stage { position: relative; }
   #legend { position: absolute; left: 10px; top: 6px; z-index: 3; pointer-events: none; line-height: 1.6; }
   #legend b { font-size: 13px; }
-  #legend div { max-width: 62vw; }
+  #legend div { max-width: calc(100vw - 100px); }
   #legend i { font-style: normal; margin-right: 12px; }
   #tip { position: absolute; z-index: 4; max-width: 340px; padding: 8px 10px; border-radius: 6px; pointer-events: none; display: none; white-space: pre-line; line-height: 1.45; }
-  #buttons { position: absolute; right: 76px; top: 6px; z-index: 3; }
+  #buttons { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; padding: 6px; }
   button { font: inherit; border: 1px solid #8884; border-radius: 4px; background: transparent; color: inherit; padding: 3px 8px; cursor: pointer; }
   button:hover { background: #8883; }
   button.on { background: #2962ff; border-color: #2962ff; color: #fff; }
   button:focus-visible { outline: 2px solid #2962ff; }
 </style>
-<div id="chart"></div>
-<div id="legend"></div>
 <div id="buttons"><span id="draw"><button data-tool="line">Đường ngang</button> <button data-tool="trend">Xu hướng</button> <button data-tool="fib">Fibonacci</button> <button id="erase">Xóa vẽ</button></span> <button id="all">Xem hết</button> <button id="now">Mới nhất</button></div>
-<div id="tip"></div>
+<div id="stage"><div id="chart"></div><div id="legend"></div><div id="tip"></div></div>
 <script src="lightweight-charts.standalone.production.js"></script>
 <script>
 // Streamlit component drawing one chart with TradingView's Lightweight Charts (Apache-2.0).
@@ -161,14 +160,16 @@ function render(args, theme) {
   place();
   if (rebuild) { pick(null); redraw(); }
   legend();
-  send("streamlit:setFrameHeight", { height: spec.height });
+  frame();
 }
+
+const frame = () => spec && send("streamlit:setFrameHeight", { height: spec.height + $("buttons").offsetHeight });
 
 function place() {  // a chart in a hidden tab gets its real width later, so keep adjusting until someone moves it
   if (!touched && chart && $("chart").clientWidth) spec.fit ? chart.timeScale().fitContent() : showLatest();
 }
 for (const e of ["pointerdown", "wheel"]) addEventListener(e, () => { touched = true; }, { passive: true, capture: true });
-new ResizeObserver(() => requestAnimationFrame(place)).observe($("chart"));
+new ResizeObserver(() => requestAnimationFrame(() => { place(); frame(); })).observe($("chart"));
 $("all").onclick = () => chart.timeScale().fitContent();
 $("now").onclick = showLatest;
 $("erase").onclick = () => { save([]); pick(null); redraw(); };
