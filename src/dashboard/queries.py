@@ -40,12 +40,15 @@ COINS = list(ALIGN_COINS)
 VN_TZ = timezone(timedelta(hours=7))
 
 TIMEFRAME_CONFIG = {
-    "1s": ("candles_1s", "window_start_utc", "1 giây (Flink)", None),
+    "1d": ("candles", "minute_start_utc", "1 ngày", 1440),
+    "4h": ("candles", "minute_start_utc", "4 giờ", 240),
+    "1h": ("candles", "minute_start_utc", "1 giờ", 60),
+    "30m": ("candles", "minute_start_utc", "30 phút", 30),
+    "15m": ("candles", "minute_start_utc", "15 phút", 15),
+    "5m": ("candles", "minute_start_utc", "5 phút", 5),
+    "1m": ("candles", "minute_start_utc", "1 phút", None),
     "5s": ("candles_5s", "window_start_utc", "5 giây (Flink)", None),
-    "1m": ("candles", "minute_start_utc", "1 phút (Flink)", None),
-    "5m": ("candles", "minute_start_utc", "5 phút (ghép từ 1m)", 5),
-    "15m": ("candles", "minute_start_utc", "15 phút (ghép từ 1m)", 15),
-    "1h": ("candles", "minute_start_utc", "1 giờ (ghép từ 1m)", 60),
+    "1s": ("candles_1s", "window_start_utc", "1 giây (Flink)", None),
 }
 
 LABEL_COLORS = {"positive": "#16a34a", "neutral": "#64748b", "negative": "#dc2626"}
@@ -77,7 +80,7 @@ def open_readonly_db(db_path=DEFAULT_DB):
 
 
 def resample_1m_candles(df_1m, bucket_minutes):
-    """Aggregate 1m candles into exact 5m / 15m / 1h candles; empty intervals produce NO synthetic rows."""
+    """Aggregate 1m candles into exact 5m ... 1d candles (days start at 00:00 UTC, as on Kraken); empty intervals produce NO synthetic rows."""
     if df_1m is None or df_1m.empty:
         return pd.DataFrame(columns=["ts_utc", "ts_vn", "open", "high", "low", "close", "volume", "trade_count"])
     work = df_1m.copy()
@@ -420,64 +423,48 @@ def fetch_single_event_window(conn, symbol, published_at_iso, pre_minutes=30, po
     return df, aligned
 
 
-def build_single_event_figure(candles_df, event_row, aligned):
-    """Build detailed [-30m, +60m] Price & Volume figure for one selected article with t0 & matched candles."""
-    sym = event_row["symbol"]
-    t0_vn = to_vn_time(event_row["published_at"])
-    fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.07, row_heights=[0.70, 0.30],
-        subplot_titles=(
-            f"Diễn biến giá {sym}/USD quanh thời điểm công bố tin t₀ (Giờ Việt Nam UTC+7)",
-            "Khối lượng giao dịch 1 phút (nến vắt qua t₀ bị loại khỏi Volume Ratio ±15m)",
-        ),
-    )
-    if candles_df is not None and not candles_df.empty:
-        fig.add_trace(
-            go.Candlestick(
-                x=candles_df["ts_vn"], open=candles_df["open"], high=candles_df["high"],
-                low=candles_df["low"], close=candles_df["close"], name=f"{sym}/USD (1m)",
-                increasing_line_color="#16a34a", decreasing_line_color="#dc2626",
-            ),
-            row=1, col=1,
-        )
-        bar_colors = ["#16a34a" if c >= o else "#dc2626" for o, c in zip(candles_df["open"], candles_df["close"])]
-        fig.add_trace(
-            go.Bar(x=candles_df["ts_vn"], y=candles_df["volume"], name="Volume", marker_color=bar_colors, opacity=0.65),
-            row=2, col=1,
-        )
+UP, DOWN, FLAT = "#26a69a", "#ef5350", "#787b86"
 
-    # Mark exact selected closed candles (p0 and +5/+15/+30/+60m)
-    marker_x, marker_y, marker_txt = [], [], []
+
+def chart_time(ts):
+    """Seconds for the chart, which has no time zones: UTC shifted so that it reads as Vietnam time."""
+    ts = pd.to_datetime(ts, utc=True)
+    ts = ts.dt.tz_localize(None) if isinstance(ts, pd.Series) else ts.tz_localize(None)
+    return (ts - pd.Timestamp(0)) // pd.Timedelta(seconds=1) + 7 * 3600
+
+
+def _points(times, **columns):
+    return pd.DataFrame({"time": times, **columns}).dropna().to_dict("records")
+
+
+def _candle_series(candles_df, symbol):
+    """Price and volume series; prices under 50 USD need more decimals."""
+    c, t = candles_df, chart_time(candles_df["ts_vn"])
+    digits = 2 if c["close"].iloc[-1] >= 50 else 4
+    color = {"upColor": UP, "downColor": DOWN, "wickUpColor": UP, "wickDownColor": DOWN, "borderVisible": False}
+    return [
+        {"type": "Candlestick", "name": f"{symbol}/USD", "pane": 0, "data": _points(t, open=c["open"], high=c["high"], low=c["low"], close=c["close"]),
+         "options": {**color, "priceFormat": {"type": "price", "precision": digits, "minMove": 10 ** -digits}}},
+        {"type": "Histogram", "name": "Khối lượng", "pane": 1, "options": {"priceFormat": {"type": "volume"}, "color": FLAT, "priceLineVisible": False},
+         "data": _points(t, value=c["volume"], color=[(UP if up else DOWN) + "99" for up in c["close"] >= c["open"]])},
+    ]
+
+
+def single_event_chart(candles_df, event_row, aligned):
+    """[-30m, +60m] price and volume around one article, with t0 and the closed candles that were used."""
+    if candles_df is None or candles_df.empty:
+        return None
+    sym, times = event_row["symbol"], chart_time(candles_df["ts_vn"])
+    marks = [(event_row["published_at"], "t₀", DOWN, "arrowDown", "aboveBar")]
     if aligned.get("p0_candle_start") and aligned.get("p0") is not None:
-        marker_x.append(to_vn_time(aligned["p0_candle_start"]))
-        marker_y.append(aligned["p0"])
-        marker_txt.append(f"Gốc P₀ (đóng <= t₀, trễ {aligned['p0_lag_sec']}s)")
+        marks.append((aligned["p0_candle_start"], "P₀", "#2962ff", "circle", "belowBar"))
     for h in (5, 15, 30, 60):
-        cs = aligned.get(f"p_{h}m_candle_start")
-        ph = aligned.get(f"p_{h}m")
-        ret = aligned.get(f"ret_{h}m_pct")
-        if cs and ph is not None:
-            marker_x.append(to_vn_time(cs))
-            marker_y.append(ph)
-            marker_txt.append(f"+{h}m: {ret:+.3f}%" if ret is not None else f"+{h}m")
-    if marker_x:
-        fig.add_trace(
-            go.Scatter(
-                x=marker_x, y=marker_y, mode="markers+text", text=marker_txt, textposition="top center",
-                name="Nến đã đóng thực chọn",
-                marker={"size": 11, "symbol": "star", "color": "#2563eb", "line": {"width": 1, "color": "#ffffff"}},
-            ),
-            row=1, col=1,
-        )
-
-    if t0_vn is not None:
-        for row_i in (1, 2):
-            fig.add_vline(x=t0_vn, line_dash="dash", line_color="#dc2626", line_width=2, row=row_i, col=1)
-
-    fig.update_layout(height=540, xaxis_rangeslider_visible=False, template="plotly_white", margin={"l": 40, "r": 25, "t": 48, "b": 35})
-    fig.update_yaxes(title_text="USD", row=1, col=1)
-    fig.update_yaxes(title_text=sym, row=2, col=1)
-    return fig
+        if aligned.get(f"p_{h}m_candle_start") and aligned.get(f"p_{h}m") is not None:
+            marks.append((aligned[f"p_{h}m_candle_start"], f"+{h}m", "#2962ff", "circle", "belowBar"))
+    markers = [{"time": int(times[times <= chart_time(ts)].max()), "text": text, "color": color, "shape": shape, "position": position}
+               for ts, text, color, shape, position in marks if (times <= chart_time(ts)).any()]
+    return {"id": f"{event_row.get('news_key')}-{sym}", "title": f"{sym}/USD quanh thời điểm công bố tin t₀ (UTC+7)", "height": 520, "fit": True, "stretch": [7, 3],
+            "series": _candle_series(candles_df, sym), "markers": sorted(markers, key=lambda m: m["time"]), "notes": {}}
 
 
 def fetch_system_monitoring_snapshot(conn, db_path=DEFAULT_DB):
@@ -643,7 +630,7 @@ def detect_alerts(candles_df, news_df, freshness, symbol, timeframe="1m", now_ut
     alerts = []
     now_dt = now_utc or datetime.now(timezone.utc)
     latest_c = freshness.get("latest_candle_utc") if freshness else None
-    stale_limit_min = 65 if timeframe == "1h" else (20 if timeframe == "15m" else 5)
+    stale_limit_min = 65 if timeframe in ("1h", "4h", "1d") else 35 if timeframe == "30m" else (20 if timeframe == "15m" else 5)
     if not latest_c:
         alerts.append({"level": "warning", "message": f"Chưa có dữ liệu nến `{timeframe}` cho **{symbol}** trong SQLite."})
     else:
@@ -657,7 +644,7 @@ def detect_alerts(candles_df, news_df, freshness, symbol, timeframe="1m", now_ut
     if candles_df is not None and not candles_df.empty:
         last = candles_df.iloc[-1]
         bar_move_pct = ((last["close"] - last["open"]) / last["open"] * 100.0) if last["open"] else 0.0
-        if abs(bar_move_pct) >= 0.8:
+        if abs(bar_move_pct) >= {"4h": 2.0, "1d": 4.0}.get(timeframe, 0.8):
             direction = "tăng mạnh" if bar_move_pct > 0 else "giảm mạnh"
             alerts.append({
                 "level": "error" if bar_move_pct < 0 else "info",
@@ -736,22 +723,45 @@ def _numeric_candles(records, ts_col):
     return df.astype({c: float for c in ("high", "low", "close")})[["symbol", "start", "high", "low", "close"]]
 
 
-def fetch_kraken_candles(interval, attempts=3):
-    """The last 720 closed candles of every coin, straight from Kraken; raises one of KRAKEN_ERRORS after the last attempt.
+def _kraken_rows(coin, interval, attempts=3, **options):
+    """Up to 720 candles of one coin; raises one of KRAKEN_ERRORS after the last attempt."""
+    for attempt in range(attempts):
+        try:
+            return backfill_ohlc.fetch_pair_ohlc(coin, backfill_ohlc.PAIR_BY_SYM[coin], interval=interval, **options)
+        except KRAKEN_ERRORS:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(1.5 * (attempt + 1))  # public limit is about one call per second
+
+
+def fetch_kraken_candles(interval):
+    """The last 720 closed candles of every coin, straight from Kraken.
 
     SQLite cannot feed the forecasts: they look back up to 3 unbroken days, and its candles have gaps between sessions.
     """
-    records = []
-    for coin, pair in backfill_ohlc.PAIRS:
-        for attempt in range(attempts):
-            try:
-                records += backfill_ohlc.fetch_pair_ohlc(coin, pair, interval=interval)
-                break
-            except KRAKEN_ERRORS:
-                if attempt == attempts - 1:
-                    raise
-                time.sleep(1.5 * (attempt + 1))  # public limit is about one call per second
-    return _numeric_candles(records, "minute_start_utc")
+    return _numeric_candles([r for coin in COINS for r in _kraken_rows(coin, interval)], "minute_start_utc")
+
+
+def fetch_kraken_history(symbol, timeframe):
+    """Complete candles for the price chart, the forming one included, and the time they were read."""
+    read_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    df = pd.DataFrame(_kraken_rows(symbol, TIMEFRAME_CONFIG[timeframe][3] or 1, include_open=True)).rename(columns={"minute_start_utc": "ts_utc"})
+    df = df.astype({c: float for c in ("open", "high", "low", "close", "volume")})
+    df["ts_vn"] = df["ts_utc"].map(to_vn_time)
+    return df[["ts_utc", "ts_vn", "open", "high", "low", "close", "volume", "trade_count"]], read_at
+
+
+def add_live_seconds(conn, history, read_at, symbol, timeframe):
+    """Move the last candle on with the 1s candles Flink wrote since `history` was read, so it grows between Kraken reads."""
+    if conn is None or not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'candles_1s'").fetchone():
+        return history
+    rows = conn.execute("SELECT window_start_utc, open, high, low, close, volume, trade_count FROM candles_1s "
+                        "WHERE symbol = ? AND window_start_utc >= ? ORDER BY window_start_utc", (symbol, read_at)).fetchall()
+    if not rows:
+        return history
+    live = pd.DataFrame(rows, columns=["ts_utc", "open", "high", "low", "close", "volume", "trade_count"])
+    live = live.astype({c: float for c in ("open", "high", "low", "close", "volume")})
+    return resample_1m_candles(pd.concat([history.drop(columns="ts_vn"), live], ignore_index=True), TIMEFRAME_CONFIG[timeframe][3] or 1)
 
 
 def forecast_volatility(model, minutes, quarters):
@@ -776,76 +786,95 @@ def load_volatility_model():
         return None
 
 
-def build_volatility_figure(forecast_df, symbol, horizon):
+def volatility_chart(forecast_df, symbol, horizon):
     d = forecast_df[(forecast_df["symbol"] == symbol) & (forecast_df["horizon"] == horizon)].sort_values("time")
-    x = d["time"].dt.tz_convert(VN_TZ)
-    fig = go.Figure([
-        go.Scatter(x=x, y=d["actual"], name="Thực tế", mode="lines", line={"color": "#94a3b8", "width": 1.5}, hovertemplate="%{y:.2f}%"),
-        go.Scatter(x=x, y=d["forecast"], name="HAR-GBDT dự báo", mode="lines", line={"color": COIN_COLORS[symbol], "width": 2.5}, hovertemplate="%{y:.2f}%"),
-        go.Scatter(x=x.tail(1), y=d["forecast"].tail(1), name="Dự báo mới nhất", mode="markers", marker={"color": "#dc2626", "size": 11}, hovertemplate="%{y:.2f}%"),
-    ])
-    fig.update_layout(
-        height=380, template="plotly_white", hovermode="x unified", margin={"l": 40, "r": 25, "t": 40, "b": 35},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1},
-        xaxis={"title": "Thời điểm dự báo (UTC+7)"}, yaxis={"title": "Biên độ giá (%)", "rangemode": "tozero"},
-    )
-    return fig
+    t, line = chart_time(d["time"]), {"lineType": 2, "priceLineVisible": False, "priceFormat": {"type": "price", "precision": 2, "minMove": 0.01}}
+    return {
+        "id": f"{symbol}-{horizon}", "title": f"{symbol} · biên độ giá (%)", "height": 400, "fit": True, "markers": [], "notes": {},
+        "series": [
+            {"type": "Line", "name": "HAR-GBDT dự báo", "unit": "%", "pane": 0, "data": _points(t, value=d["forecast"]), "options": {**line, "color": COIN_COLORS[symbol], "lineWidth": 3, "lastPriceAnimation": 1}},
+            {"type": "Line", "name": "Thực tế", "unit": "%", "pane": 0, "data": _points(t, value=d["actual"]), "options": {**line, "color": "#9598a1", "lineWidth": 2, "lastValueVisible": False}},
+        ],
+    }
 
 
-def build_price_volume_figure(candles_df, news_df, symbol, timeframe="1m", sentiment_bucket_min=60):
-    _, _, tf_label, _ = TIMEFRAME_CONFIG.get(timeframe, ("candles", "minute_start_utc", timeframe, None))
-    fig = make_subplots(
-        rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.56, 0.22, 0.22],
-        subplot_titles=(
-            f"Giá {symbol}/USD — Khung nến {tf_label} (Giờ Việt Nam UTC+7)",
-            "Khối lượng giao dịch",
-            "Điểm Sentiment tổng hợp FinBERT (p_pos − p_neg; khoảng trống = thiếu tin, không gán 0)",
-        ),
-    )
-    if candles_df is not None and not candles_df.empty:
-        fig.add_trace(
-            go.Candlestick(
-                x=candles_df["ts_vn"], open=candles_df["open"], high=candles_df["high"],
-                low=candles_df["low"], close=candles_df["close"], name=f"{symbol}/USD",
-                increasing_line_color="#16a34a", decreasing_line_color="#dc2626",
-            ),
-            row=1, col=1,
-        )
-        bar_colors = ["#16a34a" if c >= o else "#dc2626" for o, c in zip(candles_df["open"], candles_df["close"])]
-        fig.add_trace(go.Bar(x=candles_df["ts_vn"], y=candles_df["volume"], name="Volume", marker_color=bar_colors, opacity=0.65), row=2, col=1)
-        if news_df is not None and not news_df.empty:
-            y_anchor = float(candles_df["high"].max())
-            for lbl in ("positive", "neutral", "negative"):
-                sub = news_df[news_df["label"] == lbl]
-                if sub.empty:
-                    continue
-                fig.add_trace(
-                    go.Scatter(
-                        x=sub["published_vn"], y=[y_anchor] * len(sub), mode="markers", name=f"Tin {lbl}",
-                        marker={"size": 9, "symbol": "diamond", "color": LABEL_COLORS[lbl], "line": {"width": 1, "color": "#ffffff"}},
-                        text=sub["headline"], customdata=sub["confidence"],
-                        hovertemplate="<b>%{text}</b><br>Thời gian: %{x}<br>Độ tin cậy: %{customdata:.1%}<extra>" + lbl.upper() + "</extra>",
-                    ),
-                    row=1, col=1,
-                )
-    sent_tl = build_sentiment_timeline(news_df, bucket_minutes=sentiment_bucket_min)
-    if not sent_tl.empty:
-        s_colors = ["#16a34a" if v > 0.05 else ("#dc2626" if v < -0.05 else "#64748b") for v in sent_tl["net_score"]]
-        fig.add_trace(
-            go.Bar(
-                x=sent_tl["bucket_vn"], y=sent_tl["net_score"], name="Net Sentiment", marker_color=s_colors,
-                customdata=sent_tl["article_count"],
-                hovertemplate="Mốc: %{x}<br>Điểm ròng: %{y:+.3f}<br>Số tin: %{customdata}<extra>Sentiment</extra>",
-            ),
-            row=3, col=1,
-        )
-    fig.add_hline(y=0.0, line_dash="dot", line_color="#94a3b8", row=3, col=1)
-    fig.update_layout(
-        height=680, xaxis_rangeslider_visible=False, template="plotly_white",
-        margin={"l": 40, "r": 25, "t": 50, "b": 35},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1},
-    )
-    fig.update_yaxes(title_text="USD", row=1, col=1)
-    fig.update_yaxes(title_text=symbol, row=2, col=1)
-    fig.update_yaxes(title_text="[-1, +1]", range=[-1.05, 1.05], row=3, col=1)
-    return fig
+INDICATORS = ["EMA 9/21", "SMA 50/200", "Bollinger (20, 2)", "VWAP (ngày)", "RSI (14)", "MACD (12, 26, 9)"]
+
+
+def indicator_lines(c, chosen):
+    """[(pane, name, colour, values, extra)] for the chosen indicators; None marks values that do not have enough candles yet."""
+    close, out = c["close"], []
+    ema = lambda x, n: x.ewm(span=n, adjust=False, min_periods=n).mean()
+    if "EMA 9/21" in chosen:
+        out += [("price", f"EMA {n}", color, ema(close, n), {}) for n, color in ((9, "#2962ff"), (21, "#ff9800"))]
+    if "SMA 50/200" in chosen:
+        out += [("price", f"SMA {n}", color, close.rolling(n).mean(), {}) for n, color in ((50, "#ab47bc"), (200, "#f06292"))]
+    if "Bollinger (20, 2)" in chosen:
+        mid, dev = close.rolling(20).mean(), close.rolling(20).std(ddof=0)
+        out += [("price", name, "#26c6da", line, {"lineWidth": 1}) for name, line in (("BB trên", mid + 2 * dev), ("BB giữa", mid), ("BB dưới", mid - 2 * dev))]
+    if "VWAP (ngày)" in chosen:
+        day, typical = c["ts_utc"].str[:10], (c["high"] + c["low"] + close) / 3
+        vwap = (typical * c["volume"]).groupby(day).cumsum() / c["volume"].groupby(day).cumsum()
+        out.append(("price", "VWAP", "#fdd835", vwap.where(day != day.iloc[0]), {}))  # the first day may be cut off
+    if "RSI (14)" in chosen:  # same formula as compute_signal
+        delta = close.diff()
+        gain, loss = delta.clip(lower=0).rolling(14).sum(), -delta.clip(upper=0).rolling(14).sum()
+        out.append(("rsi", "RSI 14", "#7e57c2", (100 * gain / (gain + loss)).where(gain + loss > 0), {}))
+    if "MACD (12, 26, 9)" in chosen:
+        macd = ema(close, 12) - ema(close, 26)
+        signal = macd.ewm(span=9, adjust=False, min_periods=9).mean()
+        out += [("macd", "Histogram", FLAT, macd - signal, {"histogram": True}), ("macd", "MACD", "#2962ff", macd, {}), ("macd", "Signal", "#ff9800", signal, {})]
+    return out
+
+
+def price_chart(candles_df, news_df, symbol, timeframe="1m", sentiment_bucket_min=60, indicators=(), since=None):
+    """Candles with news marks, volume, and the net sentiment of the time bucket each candle belongs to (no bar = no news, not zero).
+
+    Indicators are computed on every candle given, then only candles from `since` (UTC) on are shown.
+    """
+    if candles_df.empty:
+        return None
+    lines = indicator_lines(candles_df.reset_index(drop=True), indicators)
+    candles_df = candles_df.reset_index(drop=True)
+    if since is not None:
+        candles_df = candles_df[pd.to_datetime(candles_df["ts_utc"], utc=True) >= since]
+        if candles_df.empty:
+            return None
+    series, times = _candle_series(candles_df, symbol), chart_time(candles_df["ts_vn"])
+    markers, notes = [], {}
+    if not news_df.empty:
+        news = news_df.assign(at=chart_time(news_df["published_vn"]))
+        news = news[news["at"] >= times.iloc[0]]
+        news["at"] = times.values[times.searchsorted(news["at"], side="right") - 1]  # the candle that contains the article
+        style = {"positive": (UP, "arrowUp", "belowBar"), "negative": (DOWN, "arrowDown", "aboveBar"), "neutral": (FLAT, "circle", "aboveBar")}
+        for (at, label), g in news.groupby(["at", "label"]):
+            color, shape, position = style[label]
+            key = f"{at}-{label}"
+            markers.append({"time": int(at), "id": key, "color": color, "shape": shape, "position": position, "text": str(len(g)) if len(g) > 1 else ""})
+            notes[key] = "\n".join(f"{r.published_vn:%H:%M %d/%m} · {LABEL_VI[label]} {r.confidence:.0%}\n{r.headline}" for r in g.head(4).itertuples()) + (f"\n… và {len(g) - 4} tin khác" if len(g) > 4 else "")
+    bucket = max(sentiment_bucket_min, TIMEFRAME_CONFIG[timeframe][3] or 1)  # a bucket shorter than the candle would lose news
+    timeline = build_sentiment_timeline(news_df, bucket_minutes=bucket)
+    if not timeline.empty:
+        width = bucket * 60
+        net = dict(zip(chart_time(timeline["bucket_vn"]), timeline["net_score"]))
+        first = next(iter(net)) % width
+        score = ((times - first) // width * width + first).map(net)
+        color = [UP if v > 0.05 else DOWN if v < -0.05 else FLAT for v in score]
+        series.append({"type": "Histogram", "name": "Sentiment FinBERT", "pane": 2, "data": _points(times, value=score, color=color),
+                       "options": {"color": FLAT, "priceLineVisible": False, "lastValueVisible": False, "priceFormat": {"type": "price", "precision": 2, "minMove": 0.01}}})
+    digits = series[0]["options"]["priceFormat"]
+    panes = {"price": 0}
+    for pane, name, color, values, extra in lines:
+        shown = values.loc[candles_df.index].reset_index(drop=True)
+        at = panes.setdefault(pane, max(x["pane"] for x in series) + 1)
+        options = {"color": color, "lineWidth": 2, "priceLineVisible": False, "lastValueVisible": pane != "price", "crosshairMarkerVisible": False,
+                   "priceFormat": {"type": "price", "precision": 1, "minMove": 0.1} if pane == "rsi" else digits,
+                   **{k: v for k, v in extra.items() if k != "histogram"}}
+        clock = times.reset_index(drop=True)
+        if extra.get("histogram"):
+            series.append({"type": "Histogram", "name": name, "pane": at, "options": options, "data": _points(clock, value=shown, color=[(UP if v >= 0 else DOWN) + "99" for v in shown])})
+        else:
+            series.append({"type": "Line", "name": name, "pane": at, "options": options, "data": _points(clock, value=shown), "levels": [30, 70] if pane == "rsi" else []})
+    count = max(x["pane"] for x in series) + 1
+    return {"id": f"{symbol}-{timeframe}-{'|'.join(indicators)}", "view": f"{symbol}-{timeframe}", "title": f"{symbol}/USD · {timeframe} · giờ Việt Nam", "draw": True,
+            "height": 440 + 100 * (count - 1), "stretch": [440] + [100] * (count - 1), "seconds": timeframe in ("1s", "5s"), "series": series, "markers": markers, "notes": notes}

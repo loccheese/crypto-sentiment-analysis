@@ -1,6 +1,6 @@
 # Crypto Sentiment Analysis
 
-Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và dự báo mức biến động giá bằng **HAR-GBDT** (`src/analytics/volatility.py`) và trực quan hóa 5 Tab trên **Streamlit + Plotly**.
+Hệ thống thu thập giao dịch gần thời gian thực (**1s, 5s, 1 phút** từ Apache Flink và ghép **5m, 15m, 1h** trên Dashboard) cho 5 đồng coin (`BTC`, `ETH`, `SOL`, `XRP`, `HYPE`) từ **Kraken**, xử lý luồng bằng **Redpanda + Apache Flink**, phân tích cảm xúc tin tức tài chính bằng **FinBERT** (`ProsusAI/finbert`, đối chứng với `VADER` và `CryptoBERT`), lưu trữ **SQLite (WAL)**, nghiên cứu tài chính Event Study chuẩn zero-look-ahead (`src/analytics/alignment.py`) và dự báo mức biến động giá bằng **HAR-GBDT** (`src/analytics/volatility.py`) và trực quan hóa 5 Tab trên **Streamlit + Plotly + [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/)**.
 
 ## 1. Cài đặt môi trường tái lập (`.venv`)
 
@@ -66,7 +66,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python -m streamlit run src/dashboard/app.py
 ```
 - Dashboard UI: http://localhost:8501
-  - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 6 khung nến (`1s/5s/1m/5m/15m/1h`), biểu đồ 3 tầng Candlestick + Volume + Sentiment và cảnh báo tự động.
+  - **Tab 1 — Market Overview**: Bảng tổng quan 5 coin, chọn 9 khung nến (`1d/4h/1h/30m/15m/5m/1m/5s/1s`), biểu đồ nến + khối lượng + sentiment, chỉ báo (EMA, SMA, Bollinger, VWAP, RSI, MACD), công cụ vẽ (đường ngang, xu hướng, Fibonacci) và cảnh báo tự động. Từ khung `1m` trở lên biểu đồ lấy nến đầy đủ từ Kraken, mất mạng thì dùng nến trong SQLite.
   - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin và phân tích thiên hướng 6 nguồn báo RSS.
   - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, đường dọc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
   - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.

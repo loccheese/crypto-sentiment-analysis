@@ -52,8 +52,8 @@ def _get_json(url):
         return json.loads(resp.read().decode("utf-8"), parse_float=str)
 
 
-def fetch_pair_ohlc(symbol, pair, interval=1):
-    """Fetch closed 1m candles with trade_count > 0 from Kraken REST OHLC."""
+def fetch_pair_ohlc(symbol, pair, interval=1, include_open=False):
+    """Fetch closed candles with trade_count > 0 from Kraken REST OHLC; `include_open` adds the one still forming."""
     qs = urllib.parse.urlencode({"pair": pair, "interval": interval})
     payload = _get_json(f"https://api.kraken.com/0/public/OHLC?{qs}")
     if payload.get("error"):
@@ -65,7 +65,7 @@ def fetch_pair_ohlc(symbol, pair, interval=1):
     records = []
     for row in result[rows_key]:
         ts_sec = int(row[0])
-        if last_closed_ts and ts_sec > last_closed_ts:
+        if last_closed_ts and ts_sec > last_closed_ts and not include_open:
             continue
         count = int(row[7])
         if count <= 0:

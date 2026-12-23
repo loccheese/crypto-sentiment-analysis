@@ -17,12 +17,15 @@ import time
 import pandas as pd
 from scipy.stats import spearmanr
 import streamlit as st
+import streamlit.components.v1 as components
 
 THIS_DIR = Path(__file__).resolve().parent
 if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
 import queries as q
+
+tv_chart = components.declare_component("tv_chart", path=str(THIS_DIR / "tv_chart"))
 
 st.set_page_config(
     page_title="Crypto Big Data & Sentiment Analytics",
@@ -39,7 +42,11 @@ LOOKBACK_OPTIONS = {
     "24 giờ gần nhất": 1440,
     "7 ngày gần nhất": 10080,
     "Toàn bộ dữ liệu (30 ngày)": 43200,
+    "6 tháng gần nhất": 259200,
+    "2 năm gần nhất": 1051200,
 }
+DEFAULT_LOOKBACK = {"1d": "2 năm gần nhất", "4h": "6 tháng gần nhất", "1h": "7 ngày gần nhất", "30m": "7 ngày gần nhất", "15m": "24 giờ gần nhất",
+                    "5m": "12 giờ gần nhất", "1m": "12 giờ gần nhất", "5s": "15 phút gần nhất", "1s": "15 phút gần nhất"}
 
 BADGE_STYLE = {
     "positive": ("🟢 TÍCH CỰC", "#dcfce7", "#166534"),
@@ -61,12 +68,11 @@ with st.sidebar:
     st.header("⚙️ Bộ lọc Toàn cục")
     selected_tf = st.selectbox(
         "Khung thời gian nến",
-        options=["1m", "5m", "15m", "1h", "5s", "1s"],
+        options=list(q.TIMEFRAME_CONFIG),
         format_func=lambda k: f"{k} — {q.TIMEFRAME_CONFIG[k][2]}",
-        index=0,
+        index=list(q.TIMEFRAME_CONFIG).index("1m"),
     )
-    default_lb_idx = 3 if selected_tf in ("1m", "5m", "15m") else (4 if selected_tf == "1h" else 0)
-    lookback_label = st.selectbox("Khoảng thời gian quan sát", list(LOOKBACK_OPTIONS.keys()), index=default_lb_idx)
+    lookback_label = st.selectbox("Khoảng thời gian quan sát", list(LOOKBACK_OPTIONS), index=list(LOOKBACK_OPTIONS).index(DEFAULT_LOOKBACK[selected_tf]))
     lookback_minutes = LOOKBACK_OPTIONS[lookback_label]
     sent_bucket_min = st.selectbox(
         "Khung gộp điểm Sentiment",
@@ -96,8 +102,13 @@ tab_market, tab_news, tab_event, tab_sys, tab_vol = st.tabs([
 
 
 # ========================== TAB 1: MARKET OVERVIEW ==========================
+@st.cache_data(ttl=55, show_spinner=False)
+def _cached_history(symbol: str, timeframe: str):
+    return q.fetch_kraken_history(symbol, timeframe)
+
+
 @st.fragment(run_every=refresh_sec)
-def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucket_min: int, lbl_flt: str, min_c: float, tv_only: bool):
+def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucket_min: int, lbl_flt: str, min_c: float, tv_only: bool, indicators: list):
     now_vn = datetime.now(q.VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)")
     conn = q.open_readonly_db()
     if conn is None:
@@ -106,7 +117,16 @@ def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucke
 
     try:
         overview_df = q.fetch_market_overview_table(conn, timeframe=timeframe, lookback_minutes=lookback_min)
-        candles_df = q.fetch_candles(conn, symbol, timeframe=timeframe, lookback_minutes=lookback_min)
+        since, kraken_error = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=lookback_min), None
+        all_candles = None
+        if timeframe not in ("1s", "5s"):
+            try:
+                all_candles = q.add_live_seconds(conn, *_cached_history(symbol, timeframe), symbol, timeframe)
+            except q.KRAKEN_ERRORS as exc:
+                kraken_error = exc
+        if all_candles is None:
+            all_candles = q.fetch_candles(conn, symbol, timeframe=timeframe, lookback_minutes=lookback_min)
+        candles_df = all_candles[pd.to_datetime(all_candles["ts_utc"], utc=True) >= since] if not all_candles.empty else all_candles
         raw_news_df = q.fetch_news(conn, symbol, lookback_minutes=lookback_min)
         freshness = q.fetch_db_freshness(conn, symbol, timeframe=timeframe)
         signals = {coin: q.fetch_signal(conn, coin) for coin in q.COINS}
@@ -183,18 +203,26 @@ def render_market_overview(symbol: str, timeframe: str, lookback_min: int, bucke
         c3.metric("Tổng quan Sentiment", "Thiếu dữ liệu", None)
         c4.metric("Số tin khớp bộ lọc", "0 tin", "Không gán trung lập")
 
+    if kraken_error:
+        st.warning(f"Chưa lấy được nến từ Kraken nên đang vẽ nến trong SQLite, có thể thiếu quãng. Lý do: `{kraken_error}`")
     if candles_df.empty and news_df.empty:
         st.warning(f"Chưa có dữ liệu nến `{timeframe}` và tin tức cho **{symbol}** trong khoảng **{lookback_label}**.")
     else:
-        st.plotly_chart(
-            q.build_price_volume_figure(candles_df, news_df, symbol, timeframe=timeframe, sentiment_bucket_min=bucket_min),
-            use_container_width=True,
-        )
+        chart = q.price_chart(all_candles, news_df, symbol, timeframe=timeframe, sentiment_bucket_min=bucket_min, indicators=indicators, since=since)
+        if chart is None:
+            st.info(f"Có tin nhưng chưa có nến `{timeframe}` cho **{symbol}** trong khoảng **{lookback_label}**.")
+        else:
+            tv_chart(spec=chart, key="price_chart")
+            st.caption(
+                "Kéo để di chuyển, lăn chuột để phóng to, đưa chuột vào mũi tên và chấm để đọc tin. "
+                + ("Nến do Flink tạo." if timeframe in ("1s", "5s") else "Nến lấy từ Kraken, tối đa 720 nến mỗi khung; nến đang chạy được Flink cập nhật.")
+            )
 
 
 with tab_market:
     selected_coin = st.segmented_control("Chọn đồng coin chi tiết", options=q.COINS, default="BTC", selection_mode="single") or "BTC"
-    render_market_overview(selected_coin, selected_tf, lookback_minutes, sent_bucket_min, label_filter, min_conf, text_verified_only)
+    selected_indicators = st.multiselect("Chỉ báo kỹ thuật trên biểu đồ", q.INDICATORS, default=["EMA 9/21", "RSI (14)"], placeholder="Chọn chỉ báo")
+    render_market_overview(selected_coin, selected_tf, lookback_minutes, sent_bucket_min, label_filter, min_conf, text_verified_only, selected_indicators)
 
 
 # ========================== TAB 2: NEWS & SENTIMENT ==========================
@@ -321,7 +349,9 @@ with tab_event:
                 vr_v = ev_aligned.get("vol_ratio_15m")
                 k5.metric("Volume Ratio (±15m)", f"{vr_v:.2f}×" if vr_v is not None else "Thiếu", ev_aligned.get("vol_drop_reason") or f"{ev_aligned.get('vol_pre_bars')}/{ev_aligned.get('vol_post_bars')} nến")
 
-                st.plotly_chart(q.build_single_event_figure(ev_candles, chosen, ev_aligned), use_container_width=True)
+                event_chart = q.single_event_chart(ev_candles, chosen, ev_aligned)
+                if event_chart:
+                    tv_chart(spec=event_chart, key="event_chart")
 
                 diag_rows = [{
                     "Mốc": "Gốc P₀ (t₀)", "Mốc đích (UTC)": ev_aligned.get("t0_utc"),
@@ -540,7 +570,7 @@ def render_volatility_forecast():
     left, right = st.columns([1, 2])
     coin = left.segmented_control("Coin", options=q.COINS, default="BTC", selection_mode="single", key="vol_coin") or "BTC"
     horizon = right.segmented_control("Dự báo trước", options=horizons, default=3600, format_func=HORIZON_TEXT.get, selection_mode="single", key="vol_horizon") or 3600
-    st.plotly_chart(q.build_volatility_figure(forecast_df, coin, horizon), use_container_width=True)
+    tv_chart(spec=q.volatility_chart(forecast_df, coin, horizon), key="volatility_chart")
     st.caption("Mô hình học dữ liệu đến giữa năm 2026 nên chưa từng thấy đoạn này. Nó bám được mức chung và thường đoán thấp hơn ở các cú giật đột ngột.")
 
 

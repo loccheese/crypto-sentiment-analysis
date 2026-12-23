@@ -85,12 +85,45 @@ with tempfile.TemporaryDirectory() as tmp:
         assert "chậm cập nhật" in joined and "biến động giá" in joined and "TÍCH CỰC" in joined
         print("PASS smart alerts for stale data, price volatility, and high-confidence news")
 
-        # 5. 3-row Plotly chart builds cleanly with and without news
-        fig1 = q.build_price_volume_figure(df_5m, df_news_btc, "BTC", "5m")
-        assert len(fig1.data) >= 4
-        fig2 = q.build_price_volume_figure(df_5m, df_news_hype, "BTC", "5m")
-        assert len(fig2.data) == 2
-        print("PASS 3-row Plotly candlestick + volume + aggregated sentiment figure")
+        # 5. Price chart: Vietnam clock, one bar per candle, news sits on the candle that contains it, no news = no sentiment bars
+        chart = q.price_chart(df_5m, df_news_btc, "BTC", "5m")
+        json.dumps(chart, allow_nan=False)
+        candles = chart["series"][0]["data"]
+        assert len(candles) == len(df_5m) and len(chart["series"]) == 3
+        assert datetime.fromtimestamp(candles[0]["time"], timezone.utc).strftime("%H:%M") == df_5m["ts_vn"].iloc[0].strftime("%H:%M")
+        assert chart["markers"] and {m["time"] for m in chart["markers"]} <= {c["time"] for c in candles}
+        assert set(chart["notes"]) == {m["id"] for m in chart["markers"]}
+        quiet = q.price_chart(df_5m, df_news_hype, "BTC", "5m")
+        assert len(quiet["series"]) == 2 and not quiet["markers"]
+        assert q.price_chart(df_5m.iloc[:0], df_news_btc, "BTC", "5m") is None
+
+        # indicators: same RSI as the signal table, computed before the window is cut, never NaN; live 1s candles only move the last candle
+        rng = np.random.default_rng(5)
+        close = 100 + np.cumsum(rng.normal(0, 1, 300))
+        starts = pd.date_range("2026-12-10", periods=300, freq="15min", tz="UTC")
+        bars = pd.DataFrame({"ts_utc": starts.strftime("%Y-%m-%dT%H:%M:%S.000000Z"), "open": close, "high": close + 1, "low": close - 1, "close": close, "volume": 2.0, "trade_count": 1})
+        bars["ts_vn"] = bars["ts_utc"].map(q.to_vn_time)
+        full = q.price_chart(bars, df_news_hype, "BTC", "15m", indicators=q.INDICATORS, since=starts[250])
+        json.dumps(full, allow_nan=False)
+        line = {x["name"]: x["data"] for x in full["series"]}
+        assert len(line["BTC/USD"]) == 50 and all(len(line[n]) == 50 for n in ("EMA 21", "SMA 200", "BB trên", "VWAP", "RSI 14", "MACD", "Signal"))
+        signal = q.compute_signal(bars, df_news_hype, starts[-1] + pd.Timedelta(minutes=15))
+        assert abs(line["RSI 14"][-1]["value"] - signal["rsi"]) < 0.051
+        assert abs(line["SMA 50"][-1]["value"] - close[-50:].mean()) < 1e-9
+        assert abs(line["VWAP"][-1]["value"] - close[starts >= starts[-1].floor("D")].mean()) < 1e-9
+        assert [t for t in q.TIMEFRAME_CONFIG] == ["1d", "4h", "1h", "30m", "15m", "5m", "1m", "5s", "1s"]
+
+        hour = bars.iloc[:0].copy()
+        hour.loc[0] = {"ts_utc": "2026-12-20T09:00:00.000000Z", "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.5, "volume": 1.0, "trade_count": 1, "ts_vn": None}
+        mem = sqlite3.connect(":memory:")
+        assert q.add_live_seconds(mem, hour, "2026-12-20T09:59:58.000000Z", "BTC", "1h") is hour
+        mem.execute("CREATE TABLE candles_1s (symbol, window_start_utc, open, high, low, close, volume, trade_count)")
+        mem.executemany("INSERT INTO candles_1s VALUES ('BTC',?,?,?,?,?,'1',1)", [
+            ("2026-12-20T09:59:57.000000Z", "50", "50", "50", "50"), ("2026-12-20T09:59:59.000000Z", "102", "103", "102", "102.5"), ("2026-12-20T10:00:01.000000Z", "104", "104", "104", "104")])
+        moved = q.add_live_seconds(mem, hour, "2026-12-20T09:59:58.000000Z", "BTC", "1h")
+        assert moved[["open", "high", "low", "close", "volume"]].values.tolist() == [[100.0, 103.0, 99.0, 102.5, 2.0], [104.0, 104.0, 104.0, 104.0, 1.0]]
+        print("PASS indicators, timeframes and live candle")
+        print("PASS TradingView price chart: candles, volume, sentiment, news marks")
 
         # 6. Cross-coin comparison, publisher bias, confidence filtering, Market Overview & System Monitoring
         assert len(q.filter_news_df(df_news_btc, "positive", 0.85)) == 1
@@ -159,8 +192,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
         c_win, aligned = q.fetch_single_event_window(r2, "ETH", "2026-12-20T10:00:45.000000Z")
         assert len(c_win) > 50 and aligned["p0"] == float(e_row["p0"])
-        fig_ev = q.build_single_event_figure(c_win, {"symbol": "ETH", "published_at": "2026-12-20T10:00:45.000000Z"}, aligned)
-        assert len(fig_ev.data) >= 3
+        ev_chart = q.single_event_chart(c_win, {"symbol": "ETH", "published_at": "2026-12-20T10:00:45.000000Z"}, aligned)
+        json.dumps(ev_chart, allow_nan=False)
+        at = {m["text"]: datetime.fromtimestamp(m["time"], timezone.utc).strftime("%H:%M") for m in ev_chart["markers"]}
+        assert at["t₀"] == "17:00" and at["P₀"] == "16:59", at
         print("PASS cross-check parity (Dashboard == price_impact.py) & Tab 3 single-event window")
     finally:
         r2.close()
@@ -222,7 +257,9 @@ with tempfile.TemporaryDirectory() as tmp:
     last = fc[fc["time"] == fc.groupby("horizon")["time"].transform("max")]
     assert near["time"].max() == now + pd.Timedelta(minutes=1) and day["time"].max() == now + pd.Timedelta(minutes=15)
     assert len(last) == 15 and last["actual"].isna().all() and last["forecast"].between(0, 40).all()
-    assert len(q.build_volatility_figure(fc, "BTC", 86400).data) == 3
+    vol = q.volatility_chart(fc, "BTC", 86400)
+    json.dumps(vol, allow_nan=False)
+    assert len(vol["series"][0]["data"]) - len(vol["series"][1]["data"]) == 96  # the last day has no actual value yet
     broken = Path(tmp) / "broken.joblib"
     broken.write_bytes(b"not a model")
     with patch.object(q, "VOLATILITY_MODEL", broken):

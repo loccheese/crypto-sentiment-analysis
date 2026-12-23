@@ -1,0 +1,179 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font: 12px -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #chart { width: 100%; }
+  #legend { position: absolute; left: 10px; top: 6px; z-index: 3; pointer-events: none; line-height: 1.6; }
+  #legend b { font-size: 13px; }
+  #legend div { max-width: 62vw; }
+  #legend i { font-style: normal; margin-right: 12px; }
+  #tip { position: absolute; z-index: 4; max-width: 340px; padding: 8px 10px; border-radius: 6px; pointer-events: none; display: none; white-space: pre-line; line-height: 1.45; }
+  #buttons { position: absolute; right: 76px; top: 6px; z-index: 3; }
+  button { font: inherit; border: 1px solid #8884; border-radius: 4px; background: transparent; color: inherit; padding: 3px 8px; cursor: pointer; }
+  button:hover { background: #8883; }
+  button.on { background: #2962ff; border-color: #2962ff; color: #fff; }
+  button:focus-visible { outline: 2px solid #2962ff; }
+</style>
+<div id="chart"></div>
+<div id="legend"></div>
+<div id="buttons"><span id="draw"><button data-tool="line">Đường ngang</button> <button data-tool="trend">Xu hướng</button> <button data-tool="fib">Fibonacci</button> <button id="erase">Xóa vẽ</button></span> <button id="all">Xem hết</button> <button id="now">Mới nhất</button></div>
+<div id="tip"></div>
+<script src="lightweight-charts.standalone.production.js"></script>
+<script>
+// Streamlit component drawing one chart with TradingView's Lightweight Charts (Apache-2.0).
+// The page is never reloaded: each refresh only replaces the data, so zoom and position survive.
+const LC = LightweightCharts, $ = id => document.getElementById(id);
+const send = (type, extra) => parent.postMessage({ isStreamlitMessage: true, type, ...extra }, "*");
+let chart, series, markers, shown, view, touched, spec, tool, start, drawn = [], preview;
+
+const text = (parent, value, color, tag = "span") => {
+  const el = parent.appendChild(document.createElement(tag));
+  el.textContent = value;
+  if (color) el.style.color = color;
+};
+
+function showLatest() {
+  const n = spec.series[0].data.length;
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(-1, n - (spec.bars || 180)), to: n + 4 });
+}
+
+function legend(param) {
+  const box = $("legend");
+  box.textContent = "";
+  text(box, spec.title, null, "b");
+  const row = document.createElement("div");
+  series.forEach((s, i) => {
+    const info = spec.series[i], fmt = v => s.priceFormatter().format(v), hover = param && param.time;
+    const p = hover ? param.seriesData.get(s) : info.data.at(-1);
+    if (!p || (!hover && i && spec.series[0].type === "Candlestick" && p.time !== spec.series[0].data.at(-1).time)) return;
+    if (p.open !== undefined) {
+      const line = box.appendChild(document.createElement("div")), c = p.close >= p.open ? "#26a69a" : "#ef5350";
+      for (const [k, v] of [["O", p.open], ["H", p.high], ["L", p.low], ["C", p.close]]) { text(line, " " + k + " "); text(line, fmt(v), c); }
+      text(line, `  ${((p.close / p.open - 1) * 100).toFixed(2)}%`, c);
+    } else {
+      const item = row.appendChild(document.createElement("i"));
+      text(item, info.name + " ");
+      text(item, fmt(p.value) + (info.unit || ""), p.color ? p.color.slice(0, 7) : info.options.color);
+    }
+  });
+  box.appendChild(row);
+}
+
+// Drawings: kept per coin and timeframe in this browser. Each is {tool, a: {time, price}, b}.
+const store = () => "tv-drawings-" + view;
+const load = () => { try { return JSON.parse(localStorage.getItem(store())) || []; } catch { return []; } };
+const save = list => { try { localStorage.setItem(store(), JSON.stringify(list)); } catch { /* private mode: the drawing lasts until reload */ } };
+
+function drawOne({ tool, a, b }) {
+  if (tool !== "trend") {
+    const levels = tool === "line" ? [["", a.price]] : [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].map(k => [String(k), b.price + (a.price - b.price) * k]);
+    const lines = levels.map(([title, price]) => series[0].createPriceLine({ price, title, color: "#2962ff", lineWidth: 1, lineStyle: tool === "line" ? 0 : 2, axisLabelVisible: true }));
+    return () => lines.forEach(l => series[0].removePriceLine(l));
+  }
+  const ends = [a, b].sort((x, y) => x.time - y.time);
+  if (ends[0].time === ends[1].time || ends[0].time < spec.series[0].data[0].time) return () => {};  // its first candle has left the chart
+  const s = chart.addSeries(LC.LineSeries, { color: "#2962ff", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null }, 0);
+  s.setData(ends.map(e => ({ time: e.time, value: e.price })));
+  return () => chart.removeSeries(s);
+}
+
+function redraw() {
+  drawn.forEach(undo => undo());
+  drawn = spec.draw ? load().map(drawOne) : [];
+}
+
+function pick(name) {
+  tool = name; start = null;
+  if (preview) { preview(); preview = null; }
+  document.querySelectorAll("[data-tool]").forEach(x => x.classList.toggle("on", x.dataset.tool === tool));
+}
+
+const at = p => p.time && p.point && !p.paneIndex ? { time: p.time, price: series[0].coordinateToPrice(p.point.y) } : null;
+
+function click(p) {
+  const here = tool && at(p);
+  if (!here) return;
+  if (tool !== "line" && !start) { start = here; return; }
+  save([...load(), { tool, a: start || here, b: here }]);
+  pick(null);
+  redraw();
+}
+
+function follow(p) {
+  const here = start && at(p);
+  if (!here) return;
+  if (preview) preview();
+  preview = drawOne({ tool, a: start, b: here });
+}
+
+function tooltip(param) {
+  const tip = $("tip"), note = param.point && spec.notes[param.hoveredObjectId];
+  tip.style.display = note ? "block" : "none";
+  if (!note) return;
+  tip.textContent = note;
+  tip.style.left = Math.max(4, Math.min(param.point.x + 14, innerWidth - tip.offsetWidth - 80)) + "px";
+  tip.style.top = Math.min(param.point.y + 14, spec.height - tip.offsetHeight - 30) + "px";
+}
+
+function build() {
+  if (chart) chart.remove();
+  drawn = []; preview = null;
+  chart = LC.createChart($("chart"), {
+    autoSize: true,
+    kineticScroll: { mouse: true, touch: true },
+    crosshair: { mode: LC.CrosshairMode.Normal },
+    timeScale: { timeVisible: true, secondsVisible: !!spec.seconds, borderVisible: false, rightOffset: 4, fixLeftEdge: true },
+    rightPriceScale: { borderVisible: false },
+    localization: { locale: "vi-VN" },
+  });
+  series = spec.series.map(s => chart.addSeries(LC[s.type + "Series"], s.options, s.pane));
+  series.forEach((s, i) => (spec.series[i].levels || []).forEach(price => s.createPriceLine({ price, color: "#787b86", lineWidth: 1, lineStyle: 2, axisLabelVisible: false })));
+  markers = LC.createSeriesMarkers(series[0], []);
+  (spec.stretch || []).forEach((k, i) => chart.panes()[i] && chart.panes()[i].setStretchFactor(k));
+  chart.subscribeCrosshairMove(p => { legend(p); tooltip(p); if (start) setTimeout(follow, 0, p); });
+  chart.subscribeClick(p => setTimeout(click, 0, p));  // the library fails if series change inside its own event
+}
+
+function render(args, theme) {
+  const dark = theme && theme.base === "dark", scale = () => chart.timeScale();
+  const id = args.spec.id + args.spec.series.length, rebuild = !chart || shown !== id;
+  const same = chart && view && view === (args.spec.view || id);
+  const old = !same && rebuild ? null : { range: scale().getVisibleLogicalRange(), live: scale().scrollPosition() >= 0, first: spec.series[0].data[0].time };
+  const before = spec && spec.series[0].data;
+  spec = args.spec;
+  $("chart").style.height = spec.height + "px";
+  if (rebuild) build();
+  if (!same) touched = false;
+  shown = id;
+  view = spec.view || id;
+  $("draw").hidden = !spec.draw;
+  const fg = dark ? "#d1d4dc" : "#131722", bg = dark ? "#131722" : "#ffffff", grid = dark ? "#2a2e39" : "#eceff2";
+  chart.applyOptions({ layout: { background: { color: bg }, textColor: fg, panes: { separatorColor: grid } }, grid: { vertLines: { color: grid }, horzLines: { color: grid } } });
+  document.body.style.cssText = `color:${fg};background:${bg}`;
+  $("tip").style.cssText += `;background:${dark ? "#2a2e39" : "#ffffff"};box-shadow:0 2px 10px #0005`;
+  series.forEach((s, i) => s.setData(spec.series[i].data));
+  markers.setMarkers(spec.markers);
+  if (old && old.range && !old.live) {  // keep the place someone scrolled back to, even when old candles drop off the left
+    const at = spec.series[0].data.findIndex(d => d.time >= old.first), all = spec.series[0].data[0].time;
+    const gone = all > old.first ? before.findIndex(d => d.time >= all) : -at;
+    scale().setVisibleLogicalRange({ from: old.range.from - gone, to: old.range.to - gone });
+  }
+  place();
+  if (rebuild) { pick(null); redraw(); }
+  legend();
+  send("streamlit:setFrameHeight", { height: spec.height });
+}
+
+function place() {  // a chart in a hidden tab gets its real width later, so keep adjusting until someone moves it
+  if (!touched && chart && $("chart").clientWidth) spec.fit ? chart.timeScale().fitContent() : showLatest();
+}
+for (const e of ["pointerdown", "wheel"]) addEventListener(e, () => { touched = true; }, { passive: true, capture: true });
+new ResizeObserver(() => requestAnimationFrame(place)).observe($("chart"));
+$("all").onclick = () => chart.timeScale().fitContent();
+$("now").onclick = showLatest;
+$("erase").onclick = () => { save([]); pick(null); redraw(); };
+document.querySelectorAll("[data-tool]").forEach(x => { x.onclick = () => pick(tool === x.dataset.tool ? null : x.dataset.tool); });
+addEventListener("keydown", e => { if (e.key === "Escape") pick(null); });
+addEventListener("message", e => { if (e.data.type === "streamlit:render") render(e.data.args, e.data.theme); });
+send("streamlit:componentReady", { apiVersion: 1 });
+</script>
