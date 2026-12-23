@@ -1,4 +1,5 @@
-"""HAR-GBDT: forecast of how much a coin will move in the next candle. Shared by experiments/har_*.py and the dashboard.
+"""HAR-GBDT: forecast of how much a coin will move in the next candle. Used by experiments/har_*.py.
+The dashboard forecasts, which start at any moment, are in volatility_now.py.
 
 Volatility is log Parkinson volatility (from the candle's high and low). Every input is known when the candle closes at `time`.
 """
@@ -71,17 +72,3 @@ def fit_predict(train, new, coins, cols=FULL, trees=True):
                                           early_stopping=False, random_state=0) if trees else LinearRegression()
     x = lambda d: np.c_[d[cols], dummies(d, coins[1:])]
     return model.fit(x(train), train["target"]).predict(x(new))
-
-
-def forecast_recent(history, recent, interval=60):
-    """Train on `history` and forecast the candle after every row of `recent`.
-
-    Returns symbol, start of the forecast candle, forecast and actual range in percent (actual is NaN for the newest candle),
-    the last candle and the last 24, and `level`: low / normal / high against the thirds of that coin's own history.
-    """
-    past, now = build_inputs(history, interval).dropna(subset=["target"]), build_inputs(recent, interval)
-    pred = fit_predict(past, now, sorted(past["symbol"].unique()))
-    low, high = (now["symbol"].map(past.groupby("symbol")["target"].quantile(p)).values for p in (1 / 3, 2 / 3))
-    return pd.DataFrame({"symbol": now["symbol"], "start": now["time"], "forecast": range_pct(pred), "actual": range_pct(now["target"]),
-                         "last": range_pct(now["vol_1"]), "last_24": range_pct(now["vol_24"]),
-                         "level": np.where(pred < low, "low", np.where(pred > high, "high", "normal"))})

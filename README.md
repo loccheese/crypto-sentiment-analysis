@@ -70,7 +70,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
   - **Tab 2 — News & Sentiment**: Bộ lọc nguồn/nhãn/độ tin cậy, so sánh 5 coin và phân tích thiên hướng 6 nguồn báo RSS.
   - **Tab 3 — Event Study**: Chọn trực tiếp từng bài báo để xem cửa sổ `[-30m, +60m]`, đường dọc `t0`, bảng kiểm toán từng mốc nến đã đóng zero-look-ahead (`+5m/+15m/+30m/+60m`, `AR_i`, `Volume Ratio`) và biểu đồ phân tán/CAR.
   - **Tab 4 — System Monitoring**: Tình trạng SQLite/Redpanda/Flink, hàng đợi lỗi DLQ, bảng phân rã độ trễ 6 chặng, kết quả kiểm thử tải (`10..3000 tx/s`) và 6/6 kiểm thử chịu lỗi.
-  - **Tab 5 — Volatility Forecast**: HAR-GBDT dự báo biên độ giá trong 1 giờ tới cho 5 coin, so với thực tế 7 ngày gần nhất. Tab này lấy nến 1 giờ trực tiếp từ Kraken, khi mất mạng thì dùng nến đã lưu.
+  - **Tab 5 — Volatility Forecast**: HAR-GBDT dự báo biến động giá từ thời điểm hiện tại cho 7 khoảng (`1m/5m/15m/30m/1h/4h/1 ngày`). Nến lấy trực tiếp từ Kraken nên cần mạng.
 
 ---
 
@@ -102,6 +102,7 @@ docker compose -f infra/docker-compose.yml exec jobmanager ./bin/sql-client.sh -
 .venv\Scripts\python experiments/har_volatility.py                # dự báo biến động bằng HAR, có và không có cảm xúc tin tức
 .venv\Scripts\python experiments/har_diagnostics.py               # kiểm định Diebold-Mariano, hiệu chuẩn, phần dư và biến thể của HAR
 .venv\Scripts\python experiments/har_history.py                   # HAR-GBDT so với HAR và các mốc đơn giản, trên 9 tháng nến Kraken (tự tải vào data/)
+.venv\Scripts\python experiments/train_volatility_now.py          # huấn luyện và kiểm tra mô hình của Tab 5 (tự tải dữ liệu Kraken, lưu src/analytics/volatility_now.joblib)
 .venv\Scripts\python experiments/forecast_control.py              # đối chứng mô hình phân loại chia theo thời gian (LogReg A/B, RF)
 .venv\Scripts\python experiments/audit_financial_study.py         # kiểm toán mất mẫu, selection bias, max_lag 30/60/120/300s, CAR/Beta & rò rỉ
 .venv\Scripts\python experiments/signal_backtest.py               # kiểm tra gợi ý tham khảo trên Dashboard bằng dữ liệu cũ

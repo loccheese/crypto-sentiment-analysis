@@ -70,7 +70,27 @@ assert not full[vol.FULL].isna().any().any()
 assert np.allclose(full.loc[full.time <= at, vol.FULL], later.loc[later.time <= at, vol.FULL])
 row = lambda t: full[(full.symbol == "BTC") & (full.time == t)].iloc[0]
 assert row(at).same_time_1d == row(at - pd.Timedelta(hours=23)).vol_1  # the candle that starts at 10:00 on the day before
-newest = vol.forecast_recent(candles, candles[candles.start < at]).groupby("symbol").tail(1)
-assert (newest.start == at).all() and newest.actual.isna().all() and newest.forecast.between(0.01, 10).all()
 assert abs(vol.range_pct(vol.log_volatility(102.0, 100.0)) - 2) < 1e-9
 print("PASS HAR-GBDT inputs do not use later candles")
+
+from analytics import volatility_now as vn
+rng = np.random.default_rng(2)
+t0, n = pd.Timestamp("2026-07-05T00:00:00Z"), 3000
+frames = []
+for coin in ("BTC", "ETH"):
+    close = 100 * np.exp(np.cumsum(rng.normal(0, 1e-4, n)))
+    frames.append(pd.DataFrame({"symbol": coin, "start": pd.date_range(t0, periods=n, freq="min"), "high": close * 1.0001, "low": close * 0.9999, "close": close}))
+bars = pd.concat(frames)
+bars = bars[(bars.symbol == "ETH") | (rng.random(len(bars)) > 0.3)]  # minutes without trades
+at = t0 + pd.Timedelta(minutes=2000)
+later = bars.copy()
+later.loc[later.start >= at, ["high", "low", "close"]] *= 1.05
+a, b = (vn.build(d, "minutes").set_index(["symbol", "time"]).sort_index() for d in (bars, later))
+known = a.index.get_level_values("time") <= at
+assert np.allclose(a.loc[known, vn.inputs("minutes")], b.loc[known, vn.inputs("minutes")])
+eth = frames[1].set_index("start")
+window = eth.loc[at: at + pd.Timedelta(minutes=29)]
+start_price = eth.close[at - pd.Timedelta(minutes=1)]
+expected = vol.log_volatility(max(window.high.max(), start_price), min(window.low.min(), start_price))
+assert abs(a.loc[("ETH", at), "next_1800"] - expected) < 1e-3 and abs(a.loc[("ETH", at + pd.Timedelta(minutes=30)), "past_1800"] - expected) < 1e-3
+print("PASS any-moment forecast: no later prices in the inputs, target covers exactly the next minutes")

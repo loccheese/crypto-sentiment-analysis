@@ -199,8 +199,6 @@ def main(db_path=h.q.DEFAULT_DB, evidence=h.EVIDENCE, data_dir=h.ROOT / "data"):
     results = {}
     for interval in (15, 60):
         history = load_history(data_dir / f"har_history_{interval}m.csv", interval)
-        if interval == 60:  # training data for the dashboard forecast
-            history[["symbol", "ts", "high", "low", "close"]].to_csv(evidence / "har_training_60m.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
         results[f"{interval}m"] = analyse(history, h.load_candles(evidence / f"har_candles_{interval}m.csv", interval), news, news_end, interval)
     tests = [c for r in results.values() for c in r["test_comparisons"] + r["december_comparisons"] + r["news_check"]["comparisons"]]
     adjusted = holm_adjust([(i, c["p_value"]) for i, c in enumerate(tests)])

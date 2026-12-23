@@ -6,6 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 root = Path(__file__).resolve().parent.parent
@@ -187,22 +188,46 @@ with tempfile.TemporaryDirectory() as tmp:
     assert q.compute_signal(bars(zigzag + [101]).drop(index=10), good, as_of + timedelta(minutes=15)) is None
     print("PASS reference signal votes, gaps, open candle and future news")
 
-    # Volatility tab: live candles when Kraken answers, saved candles when it does not
-    import backfill_ohlc
+    # Volatility tab: retry on a Kraken error, long memory from 15m candles, unreadable model
     from unittest.mock import patch
-    saved = pd.read_csv(q.EVIDENCE_DIR / "har_candles_60m.csv")
-    answer = lambda coin, pair, interval: saved[saved["symbol"] == coin].astype(str).to_dict("records")
-    with patch.object(backfill_ohlc, "fetch_pair_ohlc", side_effect=answer):
-        candles, live = q.fetch_hourly_candles()
-    assert live and candles["high"].dtype == float
-    with patch.object(backfill_ohlc, "fetch_pair_ohlc", side_effect=OSError("offline")):
-        candles, live = q.fetch_hourly_candles()
-    assert not live
-    fc = q.forecast_volatility(candles)
-    last = fc[fc["start"] == candles["start"].max() + pd.Timedelta(hours=1)]
-    assert sorted(last["symbol"]) == sorted(q.COINS) and last["actual"].isna().all() and last["forecast"].between(0.01, 20).all()
-    assert len(q.build_volatility_figure(fc, "BTC").data) == 3
-    print("PASS Tab 5 Volatility Forecast with and without Kraken")
+    rng, now = np.random.default_rng(0), pd.Timestamp("2026-12-20T12:00:00Z")
+
+    def walk(coin, end, n, freq):
+        close = 100 * np.exp(np.cumsum(rng.normal(0, 2e-4, n)))
+        return pd.DataFrame({"symbol": coin, "start": pd.date_range(end=end, periods=n, freq=freq), "high": close * 1.0003, "low": close * 0.9997, "close": close})
+
+    as_kraken = lambda d: d.assign(minute_start_utc=d["start"].dt.strftime("%Y-%m-%dT%H:%M:%S.000000Z")).drop(columns="start").astype(str).to_dict("records")
+    saved = {(c, i): as_kraken(walk(c, now, 720, f"{i}min")) for c in q.COINS for i in (1, 15)}
+    calls = []
+
+    def kraken(coin, pair, interval):
+        calls.append(coin)
+        if len(calls) == 1:
+            raise RuntimeError("Kraken error: Too many requests")
+        return saved[(coin, interval)]
+
+    with patch.object(q.backfill_ohlc, "fetch_pair_ohlc", side_effect=kraken), patch.object(q.time, "sleep"):
+        ones, quarters = q.fetch_kraken_candles(1), q.fetch_kraken_candles(15)
+    assert calls[:2] == ["BTC", "BTC"] and len(calls) == 11
+    vn = q.volatility_now
+    coins, horizons = sorted(q.COINS), {}
+    for group, freq, h in (("minutes", "min", 60), ("minutes", "min", 3600), ("hours", "15min", 86400)):
+        history = vn.build(pd.concat([walk(c, now, 3000, freq) for c in coins]), group).dropna()
+        horizons[h] = vn.fit(history, group, h, coins)
+    fc = q.forecast_volatility({"coins": coins, "horizons": horizons}, ones, quarters)
+    assert not fc.duplicated(["symbol", "time", "horizon"]).any()
+    near, day = fc[fc["horizon"] < 86400], fc[fc["horizon"] == 86400]
+    assert near["time"].min() == ones["start"].min() + pd.Timedelta(hours=1)
+    assert day["time"].min() == quarters["start"].min() + pd.Timedelta(days=3, minutes=15) and day["actual"].notna().any()
+    last = fc[fc["time"] == fc.groupby("horizon")["time"].transform("max")]
+    assert near["time"].max() == now + pd.Timedelta(minutes=1) and day["time"].max() == now + pd.Timedelta(minutes=15)
+    assert len(last) == 15 and last["actual"].isna().all() and last["forecast"].between(0, 40).all()
+    assert len(q.build_volatility_figure(fc, "BTC", 86400).data) == 3
+    broken = Path(tmp) / "broken.joblib"
+    broken.write_bytes(b"not a model")
+    with patch.object(q, "VOLATILITY_MODEL", broken):
+        assert q.load_volatility_model() is None
+    print("PASS Tab 5 Volatility Forecast: Kraken retry, long memory, unreadable model")
 
     # 8. Missing DB / disconnected state must fail gracefully without exceptions
     missing_db = Path(tmp) / "does_not_exist.db"

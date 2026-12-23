@@ -5,7 +5,7 @@ Tabs:
   2. News & Sentiment   — Cross-coin Weighted Index, 6-source bias & filterable news feed
   3. Event Study        — Single-article [-30m, +60m] inspector (t0 + matched closed candles) & aggregate CAR / scatter
   4. System Monitoring  — DB row counts, 6-stage latency telemetry, load benchmark & fault-tolerance verification
-  5. Volatility Forecast — HAR-GBDT forecast of the next hour's high-low range (1h candles straight from Kraken)
+  5. Volatility Forecast — HAR-GBDT price-range forecasts from now to 1 minute ... 1 day ahead
 
 Run from repo root:
     .venv\\Scripts\\python -m streamlit run src/dashboard/app.py
@@ -486,66 +486,62 @@ with tab_sys:
 
 
 # ========================== TAB 5: VOLATILITY FORECAST ==========================
-@st.cache_data(ttl=300, show_spinner="Đang lấy nến 1 giờ và chạy HAR-GBDT…")
-def _cached_volatility_forecast():
-    candles, live = q.fetch_hourly_candles()
-    return q.forecast_volatility(candles), live
+HORIZON_TEXT = {60: "1 phút", 300: "5 phút", 900: "15 phút", 1800: "30 phút", 3600: "1 giờ", 14400: "4 giờ", 86400: "1 ngày"}
+LEVEL_ICON = {"low": "🟢", "medium": "🟡", "high": "🔴"}
 
 
-LEVEL_TEXT = {"low": "🟢 Êm", "normal": "🟡 Bình thường", "high": "🔴 Mạnh"}
+@st.cache_resource
+def _volatility_model(file_mtime: float):
+    return q.load_volatility_model()
 
 
-@st.fragment(run_every=300)
+@st.cache_data(ttl=300, show_spinner=False)
+def _cached_quarter_candles():
+    return q.fetch_kraken_candles(15)
+
+
+@st.cache_data(ttl=55, show_spinner="Đang lấy giá mới từ Kraken…")
+def _cached_volatility_forecast(file_mtime: float):
+    return q.forecast_volatility(_volatility_model(file_mtime), q.fetch_kraken_candles(1), _cached_quarter_candles())
+
+
+@st.fragment(run_every=refresh_sec)
 def render_volatility_forecast():
-    forecast_df, live = _cached_volatility_forecast()
-    if forecast_df is None or forecast_df.empty:
-        st.warning("Chưa có dữ liệu huấn luyện. Hãy chạy `experiments/har_history.py`.")
+    mtime = q.VOLATILITY_MODEL.stat().st_mtime if q.VOLATILITY_MODEL.exists() else 0.0
+    model = _volatility_model(mtime)
+    if model is None:
+        st.warning("Chưa có mô hình. Hãy chạy `experiments/train_volatility_now.py` rồi tải lại trang.")
         return
-    next_start = forecast_df["start"].max()
-    window = f"{next_start.tz_convert(q.VN_TZ):%H:%M} – {next_start.tz_convert(q.VN_TZ) + pd.Timedelta(hours=1):%H:%M ngày %d/%m/%Y}"
-    st.subheader(f"1. Dự báo mức rung giá trong khung {window} (giờ Việt Nam)")
-    if live:
-        st.caption("Nến 1 giờ lấy trực tiếp từ Kraken, tự cập nhật mỗi 5 phút. Mô hình dự báo giá rung **mạnh hay nhẹ**, không dự báo tăng hay giảm.")
-    else:
-        st.warning("Không kết nối được Kraken nên đang dùng nến đã lưu. Đây là dự báo cho khung giờ ghi ở trên, không phải giờ hiện tại.")
-    newest = forecast_df[forecast_df["start"] == next_start].set_index("symbol")
+
+    st.subheader("1. Dự báo biến động giá")
+    try:
+        forecast_df = _cached_volatility_forecast(mtime)
+    except q.KRAKEN_ERRORS as exc:
+        st.warning(f"Chưa lấy được nến từ Kraken, sẽ tự thử lại sau {refresh_sec} giây. Lý do: `{exc}`")
+        return
+    if forecast_df.empty:
+        st.warning("Mô hình đã lưu không khớp phiên bản hiện tại. Hãy chạy lại `experiments/train_volatility_now.py`.")
+        return
+    newest = forecast_df[forecast_df["time"] == forecast_df.groupby("horizon")["time"].transform("max")]
+    horizons = [h for h in HORIZON_TEXT if h in set(newest["horizon"])]
+    cells = {(r.symbol, r.horizon): f"{LEVEL_ICON[r.level]} {r.forecast:.2f}%" for r in newest.itertuples()}
     st.dataframe(
-        pd.DataFrame([
-            {"Coin": coin, "Mức rung": "Thiếu dữ liệu"} if coin not in newest.index else {
-                "Coin": coin, "Mức rung": LEVEL_TEXT[newest.at[coin, "level"]],
-                "Biên độ dự báo": f"{newest.at[coin, 'forecast']:.2f}%",
-                "Giờ vừa rồi": f"{newest.at[coin, 'last']:.2f}%",
-                "Điển hình 24 giờ qua": f"{newest.at[coin, 'last_24']:.2f}%",
-            }
-            for coin in q.COINS
-        ]),
+        pd.DataFrame([{"Coin": coin, **{HORIZON_TEXT[h]: cells.get((coin, h), "Thiếu dữ liệu") for h in horizons}} for coin in q.COINS]),
         use_container_width=True, hide_index=True,
     )
-    st.caption("Biên độ = giá cao nhất so với giá thấp nhất trong 1 giờ. Êm / Bình thường / Mạnh: so với ba nhóm bằng nhau trong lịch sử 01–09/2026 của chính coin đó.")
+    origin = lambda h: f"`{newest.loc[newest['horizon'] == h, 'time'].max().tz_convert(q.VN_TZ):%H:%M %d/%m/%Y}`"
+    st.caption(
+        f"Tính từ {origin(horizons[0])}, riêng 4 giờ và 1 ngày tính từ {origin(horizons[-1])} (UTC+7). "
+        "Mỗi ô là khoảng cách dự kiến giữa giá cao nhất và thấp nhất, không cho biết giá tăng hay giảm. "
+        "🟢 thấp, 🟡 trung bình, 🔴 cao so với lịch sử của chính coin đó."
+    )
 
-    st.subheader("2. Dự báo so với thực tế, 7 ngày gần nhất")
-    coin = st.segmented_control("Chọn coin", options=q.COINS, default="BTC", selection_mode="single", key="vol_coin") or "BTC"
-    st.plotly_chart(q.build_volatility_figure(forecast_df, coin), use_container_width=True)
-    st.caption("Mô hình chỉ học dữ liệu đến hết 30/09/2026, nên mọi điểm trên hình đều là dự báo cho giai đoạn nó chưa thấy. Mô hình bám mức rung chung và thường đoán thấp hơn ở những cú rung đột ngột.")
-
-    result = (q.load_json_evidence("har_history.json") or {}).get("results", {}).get("60m")
-    if result:
-        st.subheader("3. HAR-GBDT tốt hơn các cách khác bao nhiêu?")
-        names = {"Same as last candle": "Lặp lại nến vừa rồi", "Average of last 6 candles": "Trung bình 6 nến gần nhất", "HAR": "HAR gốc",
-                 "Linear, same inputs as HAR-GBDT": "Hồi quy tuyến tính, cùng đầu vào"}
-        st.dataframe(
-            pd.DataFrame([
-                {"So với": names[c["old"]], "Giảm sai số bình phương": f"{c['mse_reduction']:.1%}",
-                 "p (Diebold–Mariano, Holm)": "< 0,001" if c["p_holm"] < 0.001 else f"{c['p_holm']:.3f}".replace(".", ",")}
-                for c in result["test_comparisons"] if c["new"] == result["main_model"] and c["old"] in names
-            ]),
-            use_container_width=True, hide_index=True,
-        )
-        news = min(c["p_holm"] for c in result["news_check"]["comparisons"])
-        st.caption(
-            f"Kiểm tra trên {result['rows']['test']:,} quan sát từ 01/07 đến 30/09/2026. "
-            + ("Thêm cảm xúc tin tức chưa cho thấy cải thiện có ý nghĩa thống kê." if news >= 0.05 else "")
-        )
+    st.subheader("2. Dự báo so với thực tế")
+    left, right = st.columns([1, 2])
+    coin = left.segmented_control("Coin", options=q.COINS, default="BTC", selection_mode="single", key="vol_coin") or "BTC"
+    horizon = right.segmented_control("Dự báo trước", options=horizons, default=3600, format_func=HORIZON_TEXT.get, selection_mode="single", key="vol_horizon") or 3600
+    st.plotly_chart(q.build_volatility_figure(forecast_df, coin, horizon), use_container_width=True)
+    st.caption("Mô hình học dữ liệu đến giữa năm 2026 nên chưa từng thấy đoạn này. Nó bám được mức chung và thường đoán thấp hơn ở các cú giật đột ngột.")
 
 
 with tab_vol:

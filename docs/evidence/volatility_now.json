@@ -1,0 +1,215 @@
+{
+  "generated_at_utc": "2026-12-23 11:20:25 UTC",
+  "results": {
+    "60": {
+      "train_rows": 300000,
+      "test_rows": 94630,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 23:55:00+00:00",
+      "share_without_price_change": 0.0523,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.0161,
+          "p_value": 5.990455465162086e-07,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3805,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.4175,
+          "p_value": 4.403599304618301e-130,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "300": {
+      "train_rows": 300000,
+      "test_rows": 94630,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 23:55:00+00:00",
+      "share_without_price_change": 0.0014,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.0312,
+          "p_value": 1.8996491277244603e-24,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3464,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5572,
+          "p_value": 5.6296907541067074e-111,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "900": {
+      "train_rows": 300000,
+      "test_rows": 41400,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 23:44:00+00:00",
+      "share_without_price_change": 0.0,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.0446,
+          "p_value": 2.7472055497083644e-15,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3318,
+          "p_value": 0.0,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5852,
+          "p_value": 7.767881397214534e-51,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "1800": {
+      "train_rows": 300000,
+      "test_rows": 21365,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 23:12:00+00:00",
+      "share_without_price_change": 0.0,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.0475,
+          "p_value": 3.3788810136831143e-09,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3298,
+          "p_value": 1.2663094088619525e-158,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5637,
+          "p_value": 2.8557519933495155e-27,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "3600": {
+      "train_rows": 300000,
+      "test_rows": 10855,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 22:10:00+00:00",
+      "share_without_price_change": 0.0,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.0688,
+          "p_value": 2.9382048525477562e-08,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3343,
+          "p_value": 8.862587420227857e-77,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5505,
+          "p_value": 3.0215881301359545e-15,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "14400": {
+      "train_rows": 82708,
+      "test_rows": 2595,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-30 17:30:00+00:00",
+      "share_without_price_change": 0.0,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": 0.1304,
+          "p_value": 0.0006590622110487102,
+          "p_holm": 0.0026
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3958,
+          "p_value": 3.4489642439564574e-17,
+          "p_holm": 0.0
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.5041,
+          "p_value": 4.257797315524467e-07,
+          "p_holm": 0.0
+        }
+      ]
+    },
+    "86400": {
+      "train_rows": 82308,
+      "test_rows": 455,
+      "test_start": "2026-07-01 00:00:00+00:00",
+      "test_end": "2026-09-29 22:30:00+00:00",
+      "share_without_price_change": 0.0,
+      "comparisons": [
+        {
+          "new": "HAR-GBDT",
+          "old": "HAR (linear)",
+          "mse_reduction": -0.0033,
+          "p_value": 0.967152286180094,
+          "p_holm": 0.9672
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Repeat the last window",
+          "mse_reduction": 0.3363,
+          "p_value": 0.014846403294045732,
+          "p_holm": 0.0397
+        },
+        {
+          "new": "HAR-GBDT",
+          "old": "Coin average",
+          "mse_reduction": 0.2965,
+          "p_value": 0.01323478451871778,
+          "p_holm": 0.0397
+        }
+      ]
+    }
+  }
+}

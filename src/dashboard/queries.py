@@ -1,11 +1,14 @@
 """Read-only SQLite queries, shared zero-look-ahead Event Study alignment, and Plotly builders for 5-Tab Dashboard."""
 from datetime import datetime, timedelta, timezone
+import http.client
 import json
 import os
 from pathlib import Path
 import socket
 import sqlite3
 import sys
+import time
+import joblib
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -25,12 +28,14 @@ from analytics.alignment import (
     load_candle_index_from_conn,
     parse_utc,
 )
-from analytics import volatility
+from analytics import volatility_now
 import collect as news_collect
 import backfill_ohlc
 
 DEFAULT_DB = Path(os.getenv("SQLITE_DB_PATH", str(ROOT / "data" / "app.db")))
 EVIDENCE_DIR = ROOT / "docs" / "evidence"
+VOLATILITY_MODEL = ROOT / "src" / "analytics" / "volatility_now.joblib"
+KRAKEN_ERRORS = (OSError, RuntimeError, ValueError, http.client.HTTPException)
 COINS = list(ALIGN_COINS)
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -725,42 +730,64 @@ def fetch_signal(conn, symbol, as_of=None):
     return as_of, compute_signal(candles, fetch_news(conn, symbol, now_utc=as_of), as_of)
 
 
-def fetch_hourly_candles():
-    """The last 720 closed 1h candles per coin from Kraken, or the saved ones when Kraken cannot be reached. Returns (candles, live).
+def _numeric_candles(records, ts_col):
+    df = pd.DataFrame(records)
+    df["start"] = pd.to_datetime(df[ts_col], utc=True)
+    return df.astype({c: float for c in ("high", "low", "close")})[["symbol", "start", "high", "low", "close"]]
 
-    SQLite cannot feed this forecast: it needs unbroken 24h windows, and the 1m candles there have gaps between sessions.
+
+def fetch_kraken_candles(interval, attempts=3):
+    """The last 720 closed candles of every coin, straight from Kraken; raises one of KRAKEN_ERRORS after the last attempt.
+
+    SQLite cannot feed the forecasts: they look back up to 3 unbroken days, and its candles have gaps between sessions.
     """
+    records = []
+    for coin, pair in backfill_ohlc.PAIRS:
+        for attempt in range(attempts):
+            try:
+                records += backfill_ohlc.fetch_pair_ohlc(coin, pair, interval=interval)
+                break
+            except KRAKEN_ERRORS:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(1.5 * (attempt + 1))  # public limit is about one call per second
+    return _numeric_candles(records, "minute_start_utc")
+
+
+def forecast_volatility(model, minutes, quarters):
+    """Up to 1 hour ahead from 1m candles, further from 15m candles.
+
+    The 1m candles cover 12 h; older 15m candles, each placed on its last minute, extend them to the 24 h the model looks back.
+    Those forecasts are kept only where the last hour is made of real 1m candles.
+    """
+    older = quarters.assign(start=quarters["start"] + pd.Timedelta(minutes=14))
+    first = older["symbol"].map(minutes.groupby("symbol")["start"].min())
+    near = volatility_now.forecast(model, pd.concat([older[older["start"] < first], minutes], ignore_index=True), "minutes")
+    if not near.empty:
+        near = near[near["time"] >= minutes.groupby("symbol")["start"].min().max() + pd.Timedelta(hours=1)]
+    return pd.concat([near, volatility_now.forecast(model, quarters, "hours")], ignore_index=True)
+
+
+def load_volatility_model():
+    """Trained models, or None when they are missing or were saved by an incompatible scikit-learn."""
     try:
-        candles = pd.DataFrame([r for coin, pair in backfill_ohlc.PAIRS for r in backfill_ohlc.fetch_pair_ohlc(coin, pair, interval=60)])
-        live = True
-    except (OSError, RuntimeError, ValueError):
-        candles, live = pd.read_csv(EVIDENCE_DIR / "har_candles_60m.csv"), False
-    candles["start"] = pd.to_datetime(candles["minute_start_utc"], utc=True)
-    return candles.astype({c: float for c in ("open", "high", "low", "close")}), live
-
-
-def forecast_volatility(candles):
-    """HAR-GBDT trained on January-September 2026, applied to every hour of `candles`. None when the training file is missing."""
-    path = EVIDENCE_DIR / "har_training_60m.csv.gz"
-    if not path.exists():
+        return joblib.load(VOLATILITY_MODEL)
+    except (OSError, ValueError, AttributeError, ImportError, KeyError):
         return None
-    history = pd.read_csv(path)
-    history["start"] = pd.to_datetime(history["ts"], unit="s", utc=True)
-    return volatility.forecast_recent(history, candles)
 
 
-def build_volatility_figure(forecast_df, symbol):
-    d = forecast_df[forecast_df["symbol"] == symbol].tail(24 * 7 + 1)
-    x = d["start"].dt.tz_convert(VN_TZ)
+def build_volatility_figure(forecast_df, symbol, horizon):
+    d = forecast_df[(forecast_df["symbol"] == symbol) & (forecast_df["horizon"] == horizon)].sort_values("time")
+    x = d["time"].dt.tz_convert(VN_TZ)
     fig = go.Figure([
         go.Scatter(x=x, y=d["actual"], name="Thực tế", mode="lines", line={"color": "#94a3b8", "width": 1.5}, hovertemplate="%{y:.2f}%"),
         go.Scatter(x=x, y=d["forecast"], name="HAR-GBDT dự báo", mode="lines", line={"color": COIN_COLORS[symbol], "width": 2.5}, hovertemplate="%{y:.2f}%"),
-        go.Scatter(x=x.tail(1), y=d["forecast"].tail(1), name="Giờ tới", mode="markers", marker={"color": "#dc2626", "size": 11}, hovertemplate="%{y:.2f}%"),
+        go.Scatter(x=x.tail(1), y=d["forecast"].tail(1), name="Dự báo mới nhất", mode="markers", marker={"color": "#dc2626", "size": 11}, hovertemplate="%{y:.2f}%"),
     ])
     fig.update_layout(
         height=380, template="plotly_white", hovermode="x unified", margin={"l": 40, "r": 25, "t": 40, "b": 35},
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1},
-        yaxis={"title": "Biên độ cao–thấp trong 1 giờ (%)", "rangemode": "tozero"},
+        xaxis={"title": "Thời điểm dự báo (UTC+7)"}, yaxis={"title": "Biên độ giá (%)", "rangemode": "tozero"},
     )
     return fig
 
